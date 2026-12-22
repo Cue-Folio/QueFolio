@@ -680,7 +680,7 @@
   <div id="bg-image-layer"></div>
   <div id="bg-overlay-layer"></div>
 
-  <!-- 画面A：ログイン / 新規登録画面（初期表示） -->
+  <!-- 画面A：ログイン / 新規登録画面 -->
   <div id="auth-view" class="auth-container">
     <div class="brand-logo">CueFolio</div>
     <p class="brand-sub">お気に入りの音楽やデモ音源を、シンプルな1ページに。</p>
@@ -946,6 +946,22 @@
       document.head.appendChild(s);
     }
 
+    async function ensureUserPage(user, preferredSlug) {
+      let { data } = await supabaseClient.from('pages').select('*').eq('id', user.id).maybeSingle();
+      if (!data) {
+        const fallbackSlug = preferredSlug || ('user_' + user.id.slice(0, 6));
+        const { data: inserted, error } = await supabaseClient.from('pages').insert({
+          id: user.id,
+          slug: fallbackSlug,
+          profile: { name: '', bio: '', avatar: '' },
+          blocks: [],
+          design: state.design
+        }).select().single();
+        if (!error && inserted) data = inserted;
+      }
+      return data;
+    }
+
     async function routePage() {
       if (!supabaseClient) return;
       const hashSlug = location.hash.replace('#', '').trim();
@@ -953,9 +969,17 @@
       currentUser = session ? session.user : null;
 
       if (hashSlug) {
-        const { data, error } = await supabaseClient.from('pages').select('*').eq('slug', hashSlug).single();
+        const { data, error } = await supabaseClient.from('pages').select('*').eq('slug', hashSlug).maybeSingle();
         if (error || !data) {
-          alert('ページが見つかりませんでした');
+          if (currentUser) {
+            const myPage = await ensureUserPage(currentUser, hashSlug);
+            if (myPage) {
+              state = { slug: myPage.slug, profile: myPage.profile, blocks: myPage.blocks, design: myPage.design };
+              isOwner = true;
+              showAppView(false);
+              return;
+            }
+          }
           location.hash = '';
           return routePage();
         }
@@ -968,7 +992,7 @@
         isOwner = currentUser && currentUser.id === data.id;
         showAppView(!isOwner);
       } else if (currentUser) {
-        const { data } = await supabaseClient.from('pages').select('*').eq('id', currentUser.id).single();
+        const data = await ensureUserPage(currentUser, '');
         if (data) {
           state = {
             slug: data.slug,
@@ -978,8 +1002,6 @@
           };
           isOwner = true;
           showAppView(false);
-        } else {
-          document.getElementById('auth-view').style.display = 'block';
         }
       } else {
         document.getElementById('auth-view').style.display = 'block';
@@ -1039,28 +1061,29 @@
         }
         const { data, error } = await supabaseClient.auth.signUp({ email, password });
         if (error) {
-          msgEl.textContent = '登録エラー: ' + error.message;
+          if (error.message.includes('already registered')) {
+            msgEl.textContent = 'このメアドは登録済みです。「ログイン」タブからログインしてください！';
+          } else {
+            msgEl.textContent = '登録エラー: ' + error.message;
+          }
           return;
         }
         if (data.user) {
-          await supabaseClient.from('pages').insert({
-            id: data.user.id,
-            slug: slug,
-            profile: { name: '', bio: '', avatar: '' },
-            blocks: [],
-            design: state.design
-          });
+          await ensureUserPage(data.user, slug);
           location.hash = '#' + slug;
           await routePage();
         }
       } else {
-        const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
         if (error) {
-          msgEl.textContent = 'ログインに失敗しました。メアドとパスワードを確認してください';
+          msgEl.textContent = 'ログインエラー: ' + error.message;
           return;
         }
-        location.hash = '';
-        await routePage();
+        if (data.user) {
+          const myPage = await ensureUserPage(data.user, slug);
+          if (myPage) location.hash = '#' + myPage.slug;
+          await routePage();
+        }
       }
     }
 
