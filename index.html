@@ -680,15 +680,14 @@
   <div id="bg-image-layer"></div>
   <div id="bg-overlay-layer"></div>
 
-  <!-- 画面A：ログイン / 新規登録画面 -->
   <div id="auth-view" class="auth-container">
     <div class="brand-logo">CueFolio</div>
     <p class="brand-sub">お気に入りの音楽やデモ音源を、シンプルな1ページに。</p>
 
     <div class="auth-card">
       <div class="tab-bar">
-        <button class="tab-btn active" id="auth-tab-signup" onclick="switchAuthTab('signup')">新規登録</button>
-        <button class="tab-btn" id="auth-tab-login" onclick="switchAuthTab('login')">ログイン</button>
+        <button type="button" class="tab-btn active" id="auth-tab-signup">新規登録</button>
+        <button type="button" class="tab-btn" id="auth-tab-login">ログイン</button>
       </div>
 
       <div class="form-group" id="slug-group">
@@ -704,33 +703,32 @@
         <input type="password" class="form-input" id="auth-password" placeholder="••••••">
       </div>
 
-      <button class="primary-submit" id="auth-submit-btn" onclick="handleAuthSubmit()">アカウントを作成して始める</button>
+      <button type="button" class="primary-submit" id="auth-submit-btn">アカウントを作成して始める</button>
       <p id="auth-msg" style="font-size:12.5px; color:#dc2626; margin-top:10px; text-align:center;"></p>
     </div>
   </div>
 
-  <!-- 画面B：メインエディタ＆公開ページ -->
   <div id="app-view" style="display:none;">
     <header class="top-bar edit-only" id="owner-top-bar">
       <div class="mode-switch">
-        <button class="mode-btn active" id="btn-edit-mode" onclick="setMode('edit')">編集</button>
-        <button class="mode-btn" id="btn-preview-mode" onclick="setMode('preview')">プレビュー</button>
+        <button type="button" class="mode-btn active" id="btn-edit-mode" onclick="setMode('edit')">編集</button>
+        <button type="button" class="mode-btn" id="btn-preview-mode" onclick="setMode('preview')">プレビュー</button>
       </div>
       <div class="top-actions">
-        <button class="icon-btn" onclick="openModal('design-modal')">デザイン</button>
-        <button class="icon-btn primary" id="save-btn" onclick="saveToCloud()">保存</button>
-        <button class="icon-btn" onclick="logout()">ログアウト</button>
+        <button type="button" class="icon-btn" onclick="openModal('design-modal')">デザイン</button>
+        <button type="button" class="icon-btn primary" id="save-btn" onclick="saveToCloud()">保存</button>
+        <button type="button" class="icon-btn" onclick="logout()">ログアウト</button>
       </div>
     </header>
 
     <div id="preview-return-bar" style="display:none; position:sticky; top:0; z-index:50; background:rgba(255,255,255,0.9); backdrop-filter:blur(10px); padding:8px 16px; border-bottom:1px solid var(--border-color); text-align:right;">
-      <button class="icon-btn" onclick="setMode('edit')">編集画面に戻る</button>
+      <button type="button" class="icon-btn" onclick="setMode('edit')">編集画面に戻る</button>
     </div>
 
     <div class="share-banner edit-only" id="share-banner">
       <div class="share-box">
         <span class="share-url-text" id="my-share-url"></span>
-        <button class="icon-btn" onclick="copyShareUrl()" style="padding:4px 8px;">URLコピー</button>
+        <button type="button" class="icon-btn" onclick="copyShareUrl()" style="padding:4px 8px;">URLコピー</button>
       </div>
     </div>
 
@@ -758,11 +756,11 @@
       <section class="block-list" id="block-list"></section>
 
       <section class="add-area edit-only">
-        <button class="add-btn full" onclick="openModal('music-modal')">音楽を追加</button>
-        <button class="add-btn" onclick="openModal('link-modal')">SNS・外部リンク</button>
-        <button class="add-btn" onclick="openModal('text-modal')">テキスト</button>
-        <button class="add-btn" onclick="openModal('image-modal')">画像</button>
-        <button class="add-btn" onclick="openModal('spacer-modal')">余白（スペーサー）</button>
+        <button type="button" class="add-btn full" onclick="openModal('music-modal')">音楽を追加</button>
+        <button type="button" class="add-btn" onclick="openModal('link-modal')">SNS・外部リンク</button>
+        <button type="button" class="add-btn" onclick="openModal('text-modal')">テキスト</button>
+        <button type="button" class="add-btn" onclick="openModal('image-modal')">画像</button>
+        <button type="button" class="add-btn" onclick="openModal('spacer-modal')">余白（スペーサー）</button>
       </section>
 
       <footer class="footer-brand preview-only">
@@ -777,16 +775,16 @@
     <div class="modal-sheet">
       <div class="modal-header">
         <span class="modal-title">音楽を追加</span>
-        <button class="close-modal" onclick="closeModal('music-modal')">✕</button>
+        <button type="button" class="close-modal" onclick="closeModal('music-modal')">✕</button>
       </div>
       <div class="tab-bar">
-        <button class="tab-btn active" id="tab-search" onclick="switchMusicTab('search')">配信曲を検索</button>
-        <button class="tab-btn" id="tab-file" onclick="switchMusicTab('file')">端末の音源・動画から</button>
+        <button type="button" class="tab-btn active" id="tab-search" onclick="switchMusicTab('search')">配信曲を検索</button>
+        <button type="button" class="tab-btn" id="tab-file" onclick="switchMusicTab('file')">端末の音源・動画から</button>
       </div>
       <div id="panel-search">
         <div class="search-box">
           <input type="text" class="form-input" id="itunes-query" placeholder="曲名やアーティスト名で検索">
-          <button class="icon-btn" onclick="searchItunes()" style="white-space:nowrap;">検索</button>
+          <button type="button" class="icon-btn" onclick="searchItunes()" style="white-space:nowrap;">検索</button>
         </div>
         <div class="search-results" id="itunes-results">
           <p style="font-size:13px; color:var(--text-sub); text-align:center; padding:24px 0;">お気に入りの曲や推し曲を検索してカード化できます</p>
@@ -817,7 +815,7 @@
           <label class="form-label">リンクボタンのラベル</label>
           <input type="text" class="form-input" id="unrel-btn-label" placeholder="例：詳細を見る / 歌詞">
         </div>
-        <button class="primary-submit" id="unrel-submit-btn" onclick="addUnreleasedBlock()">アップロードして追加</button>
+        <button type="button" class="primary-submit" id="unrel-submit-btn" onclick="addUnreleasedBlock()">アップロードして追加</button>
       </div>
     </div>
   </div>
@@ -826,7 +824,7 @@
     <div class="modal-sheet">
       <div class="modal-header">
         <span class="modal-title">デザイン設定</span>
-        <button class="close-modal" onclick="closeModal('design-modal')">✕</button>
+        <button type="button" class="close-modal" onclick="closeModal('design-modal')">✕</button>
       </div>
       <div class="form-group">
         <label class="form-label">フォント</label>
@@ -844,7 +842,7 @@
         <label class="form-label">背景の白フィルター濃さ: <span id="opacity-val">85</span>%</label>
         <input type="range" id="opacity-slider" min="10" max="100" value="85" style="width:100%;" oninput="updateBgOpacity(this.value)">
       </div>
-      <button class="primary-submit" onclick="closeModal('design-modal')">完了</button>
+      <button type="button" class="primary-submit" onclick="closeModal('design-modal')">完了</button>
     </div>
   </div>
 
@@ -852,7 +850,7 @@
     <div class="modal-sheet">
       <div class="modal-header">
         <span class="modal-title">SNS・外部リンクを追加</span>
-        <button class="close-modal" onclick="closeModal('link-modal')">✕</button>
+        <button type="button" class="close-modal" onclick="closeModal('link-modal')">✕</button>
       </div>
       <div class="form-group">
         <label class="form-label">リンク名</label>
@@ -862,7 +860,7 @@
         <label class="form-label">URL</label>
         <input type="url" class="form-input" id="link-url" placeholder="https://...">
       </div>
-      <button class="primary-submit" onclick="addLinkBlock()">追加する</button>
+      <button type="button" class="primary-submit" onclick="addLinkBlock()">追加する</button>
     </div>
   </div>
 
@@ -870,13 +868,13 @@
     <div class="modal-sheet">
       <div class="modal-header">
         <span class="modal-title">テキストを追加</span>
-        <button class="close-modal" onclick="closeModal('text-modal')">✕</button>
+        <button type="button" class="close-modal" onclick="closeModal('text-modal')">✕</button>
       </div>
       <div class="form-group">
         <label class="form-label">文章</label>
         <textarea class="form-textarea" id="text-content" placeholder="好きな曲の解説やメッセージなど"></textarea>
       </div>
-      <button class="primary-submit" onclick="addTextBlock()">追加する</button>
+      <button type="button" class="primary-submit" onclick="addTextBlock()">追加する</button>
     </div>
   </div>
 
@@ -884,13 +882,13 @@
     <div class="modal-sheet">
       <div class="modal-header">
         <span class="modal-title">画像を追加</span>
-        <button class="close-modal" onclick="closeModal('image-modal')">✕</button>
+        <button type="button" class="close-modal" onclick="closeModal('image-modal')">✕</button>
       </div>
       <div class="form-group">
         <label class="form-label">画像を選択</label>
         <input type="file" accept="image/*" class="form-input" id="img-block-file">
       </div>
-      <button class="primary-submit" id="img-submit-btn" onclick="addImageBlock()">アップロードして追加</button>
+      <button type="button" class="primary-submit" id="img-submit-btn" onclick="addImageBlock()">アップロードして追加</button>
     </div>
   </div>
 
@@ -898,7 +896,7 @@
     <div class="modal-sheet">
       <div class="modal-header">
         <span class="modal-title">余白（スペーサー）を追加</span>
-        <button class="close-modal" onclick="closeModal('spacer-modal')">✕</button>
+        <button type="button" class="close-modal" onclick="closeModal('spacer-modal')">✕</button>
       </div>
       <div class="form-group">
         <label class="form-label">余白の高さ</label>
@@ -908,7 +906,7 @@
           <option value="lg">大（64px）</option>
         </select>
       </div>
-      <button class="primary-submit" onclick="addSpacerBlock()">追加する</button>
+      <button type="button" class="primary-submit" onclick="addSpacerBlock()">追加する</button>
     </div>
   </div>
 
@@ -934,6 +932,10 @@
 
     const audioEl = document.getElementById('global-audio');
     let currentlyPlayingId = null;
+
+    document.getElementById('auth-tab-signup').addEventListener('click', () => switchAuthTab('signup'));
+    document.getElementById('auth-tab-login').addEventListener('click', () => switchAuthTab('login'));
+    document.getElementById('auth-submit-btn').addEventListener('click', handleAuthSubmit);
 
     function loadSdkAndInit() {
       const s = document.createElement('script');
@@ -1036,7 +1038,7 @@
     async function handleAuthSubmit() {
       const msgEl = document.getElementById('auth-msg');
       if (!supabaseClient) {
-        msgEl.textContent = 'サーバーと接続中です。数秒後にもう一度押してください。';
+        msgEl.textContent = 'サーバーと接続中です。少し待ってからもう一度押してください。';
         return;
       }
       const email = document.getElementById('auth-email').value.trim();
@@ -1049,41 +1051,48 @@
         return;
       }
 
-      if (authMode === 'signup') {
-        if (!slug || slug.length < 3) {
-          msgEl.textContent = 'ユーザーIDは3文字以上の半角英数字で入力してください';
-          return;
-        }
-        const { data: existing } = await supabaseClient.from('pages').select('slug').eq('slug', slug).maybeSingle();
-        if (existing) {
-          msgEl.textContent = 'このユーザーIDはすでに使われています';
-          return;
-        }
-        const { data, error } = await supabaseClient.auth.signUp({ email, password });
-        if (error) {
-          if (error.message.includes('already registered')) {
-            msgEl.textContent = 'このメアドは登録済みです。「ログイン」タブからログインしてください！';
-          } else {
-            msgEl.textContent = '登録エラー: ' + error.message;
+      const submitBtn = document.getElementById('auth-submit-btn');
+      submitBtn.disabled = true;
+
+      try {
+        if (authMode === 'signup') {
+          if (!slug || slug.length < 3) {
+            msgEl.textContent = 'ユーザーIDは3文字以上の半角英数字で入力してください';
+            return;
           }
-          return;
+          const { data: existing } = await supabaseClient.from('pages').select('slug').eq('slug', slug).maybeSingle();
+          if (existing) {
+            msgEl.textContent = 'このユーザーIDはすでに使われています';
+            return;
+          }
+          const { data, error } = await supabaseClient.auth.signUp({ email, password });
+          if (error) {
+            if (error.message.includes('already registered')) {
+              msgEl.textContent = 'このメアドは登録済みです。上の「ログイン」タブを押してログインしてください！';
+            } else {
+              msgEl.textContent = '登録エラー: ' + error.message;
+            }
+            return;
+          }
+          if (data.user) {
+            await ensureUserPage(data.user, slug);
+            location.hash = '#' + slug;
+            await routePage();
+          }
+        } else {
+          const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+          if (error) {
+            msgEl.textContent = 'ログインエラー: ' + error.message;
+            return;
+          }
+          if (data.user) {
+            const myPage = await ensureUserPage(data.user, slug);
+            if (myPage) location.hash = '#' + myPage.slug;
+            await routePage();
+          }
         }
-        if (data.user) {
-          await ensureUserPage(data.user, slug);
-          location.hash = '#' + slug;
-          await routePage();
-        }
-      } else {
-        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-        if (error) {
-          msgEl.textContent = 'ログインエラー: ' + error.message;
-          return;
-        }
-        if (data.user) {
-          const myPage = await ensureUserPage(data.user, slug);
-          if (myPage) location.hash = '#' + myPage.slug;
-          await routePage();
-        }
+      } finally {
+        submitBtn.disabled = false;
       }
     }
 
@@ -1454,9 +1463,9 @@
 
         const controlsHtml = `
           <div class="block-controls edit-only">
-            <button class="ctrl-btn" onclick="moveBlock(${idx}, -1)" title="上へ">↑</button>
-            <button class="ctrl-btn" onclick="moveBlock(${idx}, 1)" title="下へ">↓</button>
-            <button class="ctrl-btn danger" onclick="deleteBlock(${idx})" title="削除">✕</button>
+            <button type="button" class="ctrl-btn" onclick="moveBlock(${idx}, -1)" title="上へ">↑</button>
+            <button type="button" class="ctrl-btn" onclick="moveBlock(${idx}, 1)" title="下へ">↓</button>
+            <button type="button" class="ctrl-btn danger" onclick="deleteBlock(${idx})" title="削除">✕</button>
           </div>
         `;
 
@@ -1475,7 +1484,7 @@
                   <div class="track-title">${escapeHtml(b.title)}</div>
                   <div class="track-artist">${escapeHtml(b.artist)}</div>
                 </div>
-                <button class="play-btn ${isPlaying ? 'playing' : ''}" onclick="toggleAudio('${b.id}', '${b.previewUrl}')">${playIcon}</button>
+                <button type="button" class="play-btn ${isPlaying ? 'playing' : ''}" onclick="toggleAudio('${b.id}', '${b.previewUrl}')">${playIcon}</button>
               </div>
               <div class="streaming-links">
                 <a href="${b.appleUrl}" target="_blank" class="stream-btn">Apple Music</a>
@@ -1500,7 +1509,7 @@
                   <div class="track-title">${escapeHtml(b.title)}</div>
                   <div class="track-artist">${escapeHtml(b.artist)}</div>
                 </div>
-                <button class="play-btn ${isPlaying ? 'playing' : ''}" onclick="toggleAudio('${b.id}', '${b.audioUrl}')">${playIcon}</button>
+                <button type="button" class="play-btn ${isPlaying ? 'playing' : ''}" onclick="toggleAudio('${b.id}', '${b.audioUrl}')">${playIcon}</button>
               </div>
               ${linkPart}
             </div>
