@@ -1,948 +1,608 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>CueFolio</title>
-  <style>
-    :root {
-      --bg-base: #f7f7f8;
-      --card-bg: #ffffff;
-      --text-main: #1f2937;
-      --text-sub: #6b7280;
-      --placeholder-color: #9ca3af;
-      --border-color: #e5e7eb;
-      --accent: #111827;
-      --font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body {
-      background-color: var(--bg-base);
-      color: var(--text-main);
-      font-family: var(--font-family);
-      line-height: 1.6;
-      min-height: 100vh;
-      position: relative;
-      overflow-x: hidden;
-    }
-    #bg-image-layer { position: fixed; inset: 0; background-size: cover; background-position: center; z-index: -2; display: none; }
-    #bg-overlay-layer { position: fixed; inset: 0; background-color: #f7f7f8; opacity: 0.85; z-index: -1; pointer-events: none; }
-    .auth-container { max-width: 420px; margin: 0 auto; padding: 60px 20px; text-align: center; }
-    .brand-logo { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 8px; }
-    .brand-sub { font-size: 13.5px; color: var(--text-sub); margin-bottom: 32px; }
-    .auth-card { background: #ffffff; border: 1px solid var(--border-color); border-radius: 16px; padding: 24px 20px; text-align: left; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
-    .top-bar { position: sticky; top: 0; z-index: 50; background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-color); padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-    .mode-switch { display: flex; background: #f3f4f6; border-radius: 8px; padding: 3px; }
-    .mode-btn { border: none; background: transparent; padding: 5px 11px; font-size: 12.5px; font-weight: 500; color: var(--text-sub); border-radius: 6px; cursor: pointer; font-family: inherit; }
-    .mode-btn.active { background: #ffffff; color: var(--text-main); box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
-    .top-actions { display: flex; align-items: center; gap: 6px; }
-    .icon-btn { background: #ffffff; border: 1px solid var(--border-color); color: var(--text-main); padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; font-family: inherit; }
-    .icon-btn.primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
-    .share-banner { max-width: 480px; margin: 14px auto 0; padding: 0 16px; }
-    .share-box { background: #ffffff; border: 1px solid var(--border-color); border-radius: 10px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--text-sub); }
-    .share-url-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
-    .container { max-width: 480px; margin: 0 auto; padding: 24px 16px 100px; }
-    .profile-section { text-align: center; margin-bottom: 28px; }
-    .avatar-wrapper { width: 88px; height: 88px; margin: 0 auto 14px; border-radius: 50%; background: #ffffff; overflow: hidden; border: 1px solid var(--border-color); position: relative; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-    body.preview-mode .avatar-wrapper { cursor: default; }
-    .avatar-wrapper img { width: 100%; height: 100%; object-fit: cover; }
-    .avatar-edit-badge { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(17, 24, 39, 0.65); color: #ffffff; font-size: 10px; padding: 2px 0; }
-    .inline-name-input { width: 100%; text-align: center; font-size: 19px; font-weight: 700; color: var(--text-main); background: transparent; border: 1px dashed #d1d5db; border-radius: 8px; padding: 6px 10px; margin-bottom: 8px; font-family: inherit; outline: none; }
-    .inline-bio-input { width: 100%; text-align: center; font-size: 13.5px; color: var(--text-sub); background: transparent; border: 1px dashed #d1d5db; border-radius: 8px; padding: 8px 10px; font-family: inherit; resize: none; line-height: 1.5; outline: none; }
-    .inline-name-input::placeholder, .inline-bio-input::placeholder { color: var(--placeholder-color); font-weight: 400; }
-    .preview-name { font-size: 19px; font-weight: 700; margin-bottom: 6px; }
-    .preview-bio { font-size: 13.5px; color: var(--text-sub); white-space: pre-wrap; max-width: 380px; margin: 0 auto; }
-    body.preview-mode .edit-only { display: none !important; }
-    body:not(.preview-mode) .preview-only { display: none !important; }
-    .block-list { display: flex; flex-direction: column; gap: 12px; }
-    .block-item { position: relative; }
-    .card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 14px; padding: 14px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02); }
-    .block-controls { display: flex; justify-content: flex-end; gap: 6px; margin-bottom: 6px; }
-    .ctrl-btn { background: #ffffff; border: 1px solid var(--border-color); color: var(--text-sub); width: 28px; height: 28px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
-    .ctrl-btn.danger { color: #dc2626; }
-    .music-card-top { display: flex; align-items: center; gap: 12px; }
-    .cover-art { width: 64px; height: 64px; border-radius: 8px; object-fit: cover; background: #f3f4f6; border: 1px solid var(--border-color); flex-shrink: 0; }
-    .track-meta { flex: 1; min-width: 0; }
-    .track-badge { display: inline-block; font-size: 10px; font-weight: 500; color: var(--text-sub); background: #f3f4f6; padding: 2px 7px; border-radius: 4px; margin-bottom: 4px; }
-    .track-title { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .track-artist { font-size: 13px; color: var(--text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .play-btn { width: 40px; height: 40px; border-radius: 50%; background: var(--accent); color: #ffffff; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
-    .play-btn.playing { background: #4b5563; }
-    .streaming-links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px; padding-top: 12px; border-top: 1px solid #f3f4f6; }
-    .streaming-links.single { grid-template-columns: 1fr; }
-    .stream-btn { display: flex; align-items: center; justify-content: center; padding: 7px 6px; border: 1px solid var(--border-color); border-radius: 8px; background: #fafafa; color: var(--text-main); text-decoration: none; font-size: 11.5px; font-weight: 500; }
-    .link-block-btn { display: flex; align-items: center; justify-content: space-between; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 14px; padding: 15px 18px; color: var(--text-main); text-decoration: none; font-size: 14.5px; font-weight: 500; }
-    .text-block { font-size: 14px; white-space: pre-wrap; line-height: 1.7; }
-    .image-block img { width: 100%; border-radius: 12px; display: block; border: 1px solid var(--border-color); }
-    .spacer-block { width: 100%; display: flex; align-items: center; justify-content: center; border-radius: 8px; }
-    .spacer-sm { height: 16px; }
-    .spacer-md { height: 36px; }
-    .spacer-lg { height: 64px; }
-    body:not(.preview-mode) .spacer-block { border: 1px dashed #d1d5db; background: rgba(255, 255, 255, 0.4); }
-    .spacer-label { font-size: 11px; color: #9ca3af; }
-    .add-area { margin-top: 24px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .add-btn { background: #ffffff; border: 1px solid var(--border-color); border-radius: 12px; padding: 12px; font-size: 13px; font-weight: 500; color: var(--text-main); display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; font-family: inherit; }
-    .add-btn.full { grid-column: span 2; background: var(--accent); color: #ffffff; border-color: var(--accent); }
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(17, 24, 39, 0.4); backdrop-filter: blur(2px); z-index: 100; display: none; align-items: flex-end; justify-content: center; }
-    .modal-backdrop.open { display: flex; }
-    .modal-sheet { background: #ffffff; width: 100%; max-width: 480px; border-radius: 20px 20px 0 0; padding: 20px 20px 34px; max-height: 88vh; overflow-y: auto; }
-    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-    .modal-title { font-size: 16px; font-weight: 700; }
-    .close-modal { background: #f3f4f6; border: none; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-    .tab-bar { display: flex; background: #f3f4f6; border-radius: 10px; padding: 3px; margin-bottom: 16px; }
-    .tab-btn { flex: 1; border: none; background: transparent; padding: 8px; font-size: 13px; font-weight: 500; color: var(--text-sub); border-radius: 8px; cursor: pointer; font-family: inherit; }
-    .tab-btn.active { background: #ffffff; color: var(--text-main); box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
-    .form-group { margin-bottom: 14px; }
-    .form-label { display: block; font-size: 12.5px; font-weight: 500; color: var(--text-sub); margin-bottom: 6px; }
-    .form-input, .form-textarea, .form-select { width: 100%; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 10px; font-size: 15px; font-family: inherit; color: var(--text-main); background: #ffffff; }
-    .form-textarea { min-height: 84px; resize: vertical; }
-    .primary-submit { width: 100%; padding: 13px; background: var(--accent); color: #ffffff; border: none; border-radius: 10px; font-size: 14.5px; font-weight: 500; cursor: pointer; font-family: inherit; margin-top: 6px; }
-    .search-box { display: flex; gap: 8px; margin-bottom: 12px; }
-    .search-results { display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto; }
-    .search-item { display: flex; align-items: center; gap: 10px; padding: 8px; border: 1px solid var(--border-color); border-radius: 10px; cursor: pointer; }
-    .search-item img { width: 46px; height: 46px; border-radius: 6px; }
-    .font-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .font-card { border: 1px solid var(--border-color); border-radius: 10px; padding: 10px 6px; text-align: center; font-size: 13px; cursor: pointer; }
-    .font-card.active { border-color: var(--accent); background: #f9fafb; font-weight: 700; }
-    .footer-brand { text-align: center; margin-top: 48px; font-size: 12px; color: var(--text-sub); }
-    .footer-brand a { color: var(--text-main); font-weight: 700; text-decoration: none; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CueFolio</title>
+<style>
+:root {
+  --bg-base: #f7f7f8;
+  --card-bg: #ffffff;
+  --text-main: #1f2937;
+  --text-sub: #6b7280;
+  --placeholder-color: #9ca3af;
+  --border-color: #e5e7eb;
+  --accent: #111827;
+  --font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { background-color: var(--bg-base); color: var(--text-main); font-family: var(--font-family); line-height: 1.6; min-height: 100vh; position: relative; overflow-x: hidden; }
+#bg-image-layer { position: fixed; inset: 0; background-size: cover; background-position: center; z-index: -2; display: none; }
+#bg-overlay-layer { position: fixed; inset: 0; background-color: #f7f7f8; opacity: 0.85; z-index: -1; pointer-events: none; }
+.auth-container { max-width: 420px; margin: 0 auto; padding: 60px 20px; text-align: center; }
+.brand-logo { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 8px; }
+.brand-sub { font-size: 13.5px; color: var(--text-sub); margin-bottom: 32px; }
+.auth-card { background: #ffffff; border: 1px solid var(--border-color); border-radius: 16px; padding: 24px 20px; text-align: left; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
+.top-bar { position: sticky; top: 0; z-index: 50; background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-color); padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+.mode-switch { display: flex; background: #f3f4f6; border-radius: 8px; padding: 2px; flex-shrink: 0; }
+.mode-btn { border: none; background: transparent; padding: 5px 8px; font-size: 11.5px; font-weight: 500; color: #6b7280; border-radius: 6px; cursor: pointer; font-family: inherit; white-space: nowrap; }
+.mode-btn.active { background: #ffffff; color: #1f2937; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+.top-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.icon-btn { background: #ffffff; border: 1px solid var(--border-color); color: #1f2937; padding: 5px 8px; border-radius: 8px; font-size: 11.5px; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-family: inherit; white-space: nowrap; }
+.icon-btn.primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+.share-banner { max-width: 480px; margin: 14px auto 0; padding: 0 16px; }
+.share-box { background: #ffffff; border: 1px solid var(--border-color); border-radius: 10px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: #6b7280; }
+.share-url-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.container { max-width: 480px; margin: 0 auto; padding: 24px 16px 100px; }
+.profile-section { text-align: center; margin-bottom: 28px; }
+.avatar-wrapper { width: 88px; height: 88px; margin: 0 auto 14px; border-radius: 50%; background: #ffffff; overflow: hidden; border: 1px solid var(--border-color); position: relative; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+body.preview-mode .avatar-wrapper { cursor: default; }
+.avatar-wrapper img { width: 100%; height: 100%; object-fit: cover; }
+.avatar-edit-badge { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(17, 24, 39, 0.65); color: #ffffff; font-size: 10px; padding: 2px 0; }
+.inline-name-input { width: 100%; text-align: center; font-size: 19px; font-weight: 700; color: var(--text-main); background: var(--card-bg); border: 1px dashed #d1d5db; border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; font-family: inherit; outline: none; }
+.inline-bio-input { width: 100%; text-align: center; font-size: 13.5px; color: var(--text-main); background: var(--card-bg); border: 1px dashed #d1d5db; border-radius: 10px; padding: 8px 10px; font-family: inherit; resize: none; line-height: 1.5; outline: none; }
+.inline-name-input::placeholder, .inline-bio-input::placeholder { color: var(--placeholder-color); font-weight: 400; }
+.preview-name { font-size: 19px; font-weight: 700; margin-bottom: 6px; color: var(--text-main); }
+.preview-bio { font-size: 13.5px; color: var(--text-main); opacity: 0.85; white-space: pre-wrap; max-width: 380px; margin: 0 auto; }
+body.preview-mode .edit-only { display: none !important; }
+body:not(.preview-mode) .preview-only { display: none !important; }
+.block-list { display: flex; flex-direction: column; gap: 12px; }
+.block-item { position: relative; }
+.card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 14px; padding: 14px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02); color: var(--text-main); }
+.block-controls { display: flex; justify-content: flex-end; gap: 6px; margin-bottom: 6px; }
+.ctrl-btn { background: #ffffff; border: 1px solid var(--border-color); color: #6b7280; width: 28px; height: 28px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.ctrl-btn.danger { color: #dc2626; }
+.music-card-top { display: flex; align-items: center; gap: 12px; }
+.cover-art { width: 64px; height: 64px; border-radius: 8px; object-fit: cover; background: #f3f4f6; border: 1px solid var(--border-color); flex-shrink: 0; }
+.track-meta { flex: 1; min-width: 0; }
+.track-badge { display: inline-block; font-size: 10px; font-weight: 500; color: var(--text-main); opacity: 0.7; background: rgba(0,0,0,0.06); padding: 2px 7px; border-radius: 4px; margin-bottom: 4px; }
+.track-title { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-main); }
+.track-artist { font-size: 13px; color: var(--text-main); opacity: 0.75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.play-btn { width: 40px; height: 40px; border-radius: 50%; background: var(--accent); color: #ffffff; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+.play-btn.playing { background: #4b5563; }
+.streaming-links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(0,0,0,0.06); }
+.streaming-links.single { grid-template-columns: 1fr; }
+.stream-btn { display: flex; align-items: center; justify-content: center; padding: 7px 6px; border: 1px solid var(--border-color); border-radius: 8px; background: rgba(255,255,255,0.5); color: var(--text-main); text-decoration: none; font-size: 11.5px; font-weight: 500; }
+.link-block-btn { display: flex; align-items: center; justify-content: space-between; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 14px; padding: 15px 18px; color: var(--text-main); text-decoration: none; font-size: 14.5px; font-weight: 500; }
+.text-block { font-size: 14px; white-space: pre-wrap; line-height: 1.7; color: var(--text-main); }
+.image-block img { width: 100%; border-radius: 12px; display: block; border: 1px solid var(--border-color); }
+.spacer-block { width: 100%; display: flex; align-items: center; justify-content: center; border-radius: 8px; }
+.spacer-sm { height: 16px; }
+.spacer-md { height: 36px; }
+.spacer-lg { height: 64px; }
+body:not(.preview-mode) .spacer-block { border: 1px dashed #d1d5db; background: rgba(255, 255, 255, 0.4); }
+.spacer-label { font-size: 11px; color: #9ca3af; }
+.add-area { margin-top: 24px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.add-btn { background: #ffffff; border: 1px solid var(--border-color); border-radius: 12px; padding: 12px; font-size: 13px; font-weight: 500; color: #1f2937; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; font-family: inherit; }
+.add-btn.full { grid-column: span 2; background: var(--accent); color: #ffffff; border-color: var(--accent); }
+.modal-backdrop { position: fixed; inset: 0; background: rgba(17, 24, 39, 0.4); backdrop-filter: blur(2px); z-index: 100; display: none; align-items: flex-end; justify-content: center; color: #1f2937; }
+.modal-backdrop.open { display: flex; }
+.modal-sheet { background: #ffffff; width: 100%; max-width: 480px; border-radius: 20px 20px 0 0; padding: 20px 20px 34px; max-height: 88vh; overflow-y: auto; }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.modal-title { font-size: 16px; font-weight: 700; }
+.close-modal { background: #f3f4f6; border: none; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.tab-bar { display: flex; background: #f3f4f6; border-radius: 10px; padding: 3px; margin-bottom: 16px; }
+.tab-btn { flex: 1; border: none; background: transparent; padding: 8px; font-size: 13px; font-weight: 500; color: #6b7280; border-radius: 8px; cursor: pointer; font-family: inherit; }
+.tab-btn.active { background: #ffffff; color: #1f2937; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+.form-group { margin-bottom: 14px; }
+.form-label { display: block; font-size: 12.5px; font-weight: 500; color: #6b7280; margin-bottom: 6px; }
+.form-input, .form-textarea, .form-select { width: 100%; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 10px; font-size: 15px; font-family: inherit; color: #1f2937; background: #ffffff; }
+.form-textarea { min-height: 84px; resize: vertical; }
+.primary-submit { width: 100%; padding: 13px; background: var(--accent); color: #ffffff; border: none; border-radius: 10px; font-size: 14.5px; font-weight: 500; cursor: pointer; font-family: inherit; margin-top: 6px; }
+.search-box { display: flex; gap: 8px; margin-bottom: 12px; }
+.search-results { display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto; }
+.search-item { display: flex; align-items: center; gap: 10px; padding: 8px; border: 1px solid var(--border-color); border-radius: 10px; cursor: pointer; }
+.search-item img { width: 46px; height: 46px; border-radius: 6px; }
+.font-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.font-card { border: 1px solid var(--border-color); border-radius: 10px; padding: 10px 6px; text-align: center; font-size: 13px; cursor: pointer; }
+.font-card.active { border-color: var(--accent); background: #f9fafb; font-weight: 700; }
+.footer-brand { text-align: center; margin-top: 48px; font-size: 12px; color: var(--text-main); opacity: 0.7; }
+.footer-brand a { color: var(--text-main); font-weight: 700; text-decoration: none; }
+</style>
 </head>
 <body>
+<div id="bg-image-layer"></div>
+<div id="bg-overlay-layer"></div>
 
-  <div id="bg-image-layer"></div>
-  <div id="bg-overlay-layer"></div>
+<div id="auth-view" class="auth-container">
+  <div class="brand-logo">CueFolio</div>
+  <p class="brand-sub">お気に入りの音楽やデモ音源を、シンプルな1ページに。</p>
+  <div class="auth-card">
+    <div class="tab-bar">
+      <button type="button" class="tab-btn active" id="auth-tab-signup" onclick="switchAuthTab('signup')">新規登録</button>
+      <button type="button" class="tab-btn" id="auth-tab-login" onclick="switchAuthTab('login')">ログイン</button>
+    </div>
+    <div class="form-group" id="slug-group">
+      <label class="form-label">希望するユーザーID（公開URLになります・半角英数字）</label>
+      <input type="text" class="form-input" id="auth-slug" placeholder="例: taro_music">
+    </div>
+    <div class="form-group">
+      <label class="form-label">メールアドレス</label>
+      <input type="email" class="form-input" id="auth-email" placeholder="mail@example.com">
+    </div>
+    <div class="form-group">
+      <label class="form-label">パスワード（6文字以上）</label>
+      <input type="password" class="form-input" id="auth-password" placeholder="6文字以上の英数字">
+    </div>
+    <button type="button" class="primary-submit" id="auth-submit-btn" onclick="handleAuthSubmit()">アカウントを作成して始める</button>
+    <p id="auth-msg" style="font-size:12.5px; color:#dc2626; margin-top:10px; text-align:center;"></p>
+  </div>
+</div>
 
-  <div id="auth-view" class="auth-container">
-    <div class="brand-logo">CueFolio</div>
-    <p class="brand-sub">お気に入りの音楽やデモ音源を、シンプルな1ページに。</p>
+<div id="app-view" style="display:none;">
+  <header class="top-bar edit-only" id="owner-top-bar">
+    <div class="mode-switch">
+      <button type="button" class="mode-btn active" id="btn-edit-mode" onclick="setMode('edit')">編集</button>
+      <button type="button" class="mode-btn" id="btn-preview-mode" onclick="setMode('preview')">プレビュー</button>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="icon-btn" onclick="openModal('design-modal')">デザイン</button>
+      <button type="button" class="icon-btn primary" id="save-btn" onclick="saveToCloud()">保存</button>
+      <button type="button" class="icon-btn" onclick="logout()">ログアウト</button>
+    </div>
+  </header>
 
-    <div class="auth-card">
-      <div class="tab-bar">
-        <button type="button" class="tab-btn active" id="auth-tab-signup" onclick="switchAuthTab('signup')">新規登録</button>
-        <button type="button" class="tab-btn" id="auth-tab-login" onclick="switchAuthTab('login')">ログイン</button>
-      </div>
+  <div id="preview-return-bar" style="display:none; position:sticky; top:0; z-index:50; background:rgba(255,255,255,0.9); backdrop-filter:blur(10px); padding:8px 16px; border-bottom:1px solid var(--border-color); text-align:right;">
+    <button type="button" class="icon-btn" onclick="setMode('edit')">編集画面に戻る</button>
+  </div>
 
-      <div class="form-group" id="slug-group">
-        <label class="form-label">希望するユーザーID（公開URLになります・半角英数字）</label>
-        <input type="text" class="form-input" id="auth-slug" placeholder="例: taro_music">
-      </div>
-      <div class="form-group">
-        <label class="form-label">メールアドレス</label>
-        <input type="email" class="form-input" id="auth-email" placeholder="mail@example.com">
-      </div>
-      <div class="form-group">
-        <label class="form-label">パスワード（6文字以上）</label>
-        <input type="password" class="form-input" id="auth-password" placeholder="6文字以上の英数字">
-      </div>
-
-      <button type="button" class="primary-submit" id="auth-submit-btn" onclick="handleAuthSubmit()">アカウントを作成して始める</button>
-      <p id="auth-msg" style="font-size:12.5px; color:#dc2626; margin-top:10px; text-align:center;"></p>
+  <div class="share-banner edit-only" id="share-banner">
+    <div class="share-box">
+      <span class="share-url-text" id="my-share-url"></span>
+      <button type="button" class="icon-btn" onclick="copyShareUrl()" style="padding:4px 8px;">URLコピー</button>
     </div>
   </div>
 
-  <div id="app-view" style="display:none;">
-    <header class="top-bar edit-only" id="owner-top-bar">
-      <div class="mode-switch">
-        <button type="button" class="mode-btn active" id="btn-edit-mode" onclick="setMode('edit')">編集</button>
-        <button type="button" class="mode-btn" id="btn-preview-mode" onclick="setMode('preview')">プレビュー</button>
+  <main class="container">
+    <section class="profile-section">
+      <div class="avatar-wrapper" onclick="triggerAvatarUpload()">
+        <div id="avatar-display" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <span class="avatar-edit-badge edit-only">写真を選択</span>
       </div>
-      <div class="top-actions">
-        <button type="button" class="icon-btn" onclick="openModal('design-modal')">デザイン</button>
-        <button type="button" class="icon-btn primary" id="save-btn" onclick="saveToCloud()">保存</button>
-        <button type="button" class="icon-btn" onclick="logout()">ログアウト</button>
+      <input type="file" accept="image/*" id="hidden-avatar-input" style="display:none;" onchange="handleAvatarChange(this)">
+      <div class="edit-only">
+        <input type="text" class="inline-name-input" id="edit-name-input" placeholder="名前・ニックネームを入力" oninput="syncProfile()">
+        <textarea class="inline-bio-input" id="edit-bio-input" rows="2" placeholder="好きなジャンルや自己紹介を入力" oninput="syncProfile()"></textarea>
       </div>
-    </header>
+      <div class="preview-only">
+        <h1 class="preview-name" id="preview-name-display"></h1>
+        <p class="preview-bio" id="preview-bio-display"></p>
+      </div>
+    </section>
 
-    <div id="preview-return-bar" style="display:none; position:sticky; top:0; z-index:50; background:rgba(255,255,255,0.9); backdrop-filter:blur(10px); padding:8px 16px; border-bottom:1px solid var(--border-color); text-align:right;">
-      <button type="button" class="icon-btn" onclick="setMode('edit')">編集画面に戻る</button>
+    <section class="block-list" id="block-list"></section>
+
+    <section class="add-area edit-only">
+      <button type="button" class="add-btn full" onclick="openModal('music-modal')">音楽を追加</button>
+      <button type="button" class="add-btn" onclick="openModal('link-modal')">SNS・外部リンク</button>
+      <button type="button" class="add-btn" onclick="openModal('text-modal')">テキスト</button>
+      <button type="button" class="add-btn" onclick="openModal('image-modal')">画像</button>
+      <button type="button" class="add-btn" onclick="openModal('spacer-modal')">余白（スペーサー）</button>
+    </section>
+
+    <footer class="footer-brand preview-only">Created with <a href="#" onclick="goHome(event)">CueFolio</a></footer>
+  </main>
+</div>
+
+<audio id="global-audio"></audio>
+
+<div class="modal-backdrop" id="music-modal">
+  <div class="modal-sheet">
+    <div class="modal-header"><span class="modal-title">音楽を追加</span><button type="button" class="close-modal" onclick="closeModal('music-modal')">X</button></div>
+    <div class="tab-bar">
+      <button type="button" class="tab-btn active" id="tab-search" onclick="switchMusicTab('search')">配信曲を検索</button>
+      <button type="button" class="tab-btn" id="tab-file" onclick="switchMusicTab('file')">端末の音源・動画から</button>
     </div>
-
-    <div class="share-banner edit-only" id="share-banner">
-      <div class="share-box">
-        <span class="share-url-text" id="my-share-url"></span>
-        <button type="button" class="icon-btn" onclick="copyShareUrl()" style="padding:4px 8px;">URLコピー</button>
+    <div id="panel-search">
+      <div class="search-box">
+        <input type="text" class="form-input" id="itunes-query" placeholder="曲名やアーティスト名で検索">
+        <button type="button" class="icon-btn" onclick="searchItunes()" style="white-space:nowrap;">検索</button>
       </div>
+      <div class="search-results" id="itunes-results"><p style="font-size:13px; color:#6b7280; text-align:center; padding:24px 0;">お気に入りの曲や推し曲を検索してカード化できます</p></div>
     </div>
-
-    <main class="container">
-      <section class="profile-section">
-        <div class="avatar-wrapper" onclick="triggerAvatarUpload()">
-          <div id="avatar-display" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;">
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-          </div>
-          <span class="avatar-edit-badge edit-only">写真を選択</span>
-        </div>
-        <input type="file" accept="image/*" id="hidden-avatar-input" style="display:none;" onchange="handleAvatarChange(this)">
-
-        <div class="edit-only">
-          <input type="text" class="inline-name-input" id="edit-name-input" placeholder="名前・ニックネームを入力" oninput="syncProfile()">
-          <textarea class="inline-bio-input" id="edit-bio-input" rows="2" placeholder="好きなジャンルや自己紹介を入力" oninput="syncProfile()"></textarea>
-        </div>
-
-        <div class="preview-only">
-          <h1 class="preview-name" id="preview-name-display"></h1>
-          <p class="preview-bio" id="preview-bio-display"></p>
-        </div>
-      </section>
-
-      <section class="block-list" id="block-list"></section>
-
-      <section class="add-area edit-only">
-        <button type="button" class="add-btn full" onclick="openModal('music-modal')">音楽を追加</button>
-        <button type="button" class="add-btn" onclick="openModal('link-modal')">SNS・外部リンク</button>
-        <button type="button" class="add-btn" onclick="openModal('text-modal')">テキスト</button>
-        <button type="button" class="add-btn" onclick="openModal('image-modal')">画像</button>
-        <button type="button" class="add-btn" onclick="openModal('spacer-modal')">余白（スペーサー）</button>
-      </section>
-
-      <footer class="footer-brand preview-only">
-        Created with <a href="#" onclick="goHome(event)">CueFolio</a>
-      </footer>
-    </main>
-  </div>
-
-  <audio id="global-audio"></audio>
-
-  <div class="modal-backdrop" id="music-modal">
-    <div class="modal-sheet">
-      <div class="modal-header">
-        <span class="modal-title">音楽を追加</span>
-        <button type="button" class="close-modal" onclick="closeModal('music-modal')">X</button>
-      </div>
-      <div class="tab-bar">
-        <button type="button" class="tab-btn active" id="tab-search" onclick="switchMusicTab('search')">配信曲を検索</button>
-        <button type="button" class="tab-btn" id="tab-file" onclick="switchMusicTab('file')">端末の音源・動画から</button>
-      </div>
-      <div id="panel-search">
-        <div class="search-box">
-          <input type="text" class="form-input" id="itunes-query" placeholder="曲名やアーティスト名で検索">
-          <button type="button" class="icon-btn" onclick="searchItunes()" style="white-space:nowrap;">検索</button>
-        </div>
-        <div class="search-results" id="itunes-results">
-          <p style="font-size:13px; color:var(--text-sub); text-align:center; padding:24px 0;">お気に入りの曲や推し曲を検索してカード化できます</p>
-        </div>
-      </div>
-      <div id="panel-file" style="display:none;">
-        <div class="form-group">
-          <label class="form-label">ジャケット画像（任意）</label>
-          <input type="file" accept="image/*" class="form-input" id="unrel-cover">
-        </div>
-        <div class="form-group">
-          <label class="form-label">音声・動画ファイル（mp3 / m4a / mp4 / mov）</label>
-          <input type="file" accept="audio/*,video/*" class="form-input" id="unrel-media">
-        </div>
-        <div class="form-group">
-          <label class="form-label">曲名</label>
-          <input type="text" class="form-input" id="unrel-title" placeholder="曲名を入力">
-        </div>
-        <div class="form-group">
-          <label class="form-label">アーティスト名</label>
-          <input type="text" class="form-input" id="unrel-artist" placeholder="アーティスト名を入力">
-        </div>
-        <div class="form-group">
-          <label class="form-label">関連リンクURL（任意）</label>
-          <input type="url" class="form-input" id="unrel-url" placeholder="https://...">
-        </div>
-        <div class="form-group">
-          <label class="form-label">リンクボタンのラベル</label>
-          <input type="text" class="form-input" id="unrel-btn-label" placeholder="例: 詳細を見る / 歌詞">
-        </div>
-        <button type="button" class="primary-submit" id="unrel-submit-btn" onclick="addUnreleasedBlock()">アップロードして追加</button>
-      </div>
+    <div id="panel-file" style="display:none;">
+      <div class="form-group"><label class="form-label">ジャケット画像（任意）</label><input type="file" accept="image/*" class="form-input" id="unrel-cover"></div>
+      <div class="form-group"><label class="form-label">音声・動画ファイル（mp3 / m4a / mp4 / mov）</label><input type="file" accept="audio/*,video/*" class="form-input" id="unrel-media"></div>
+      <div class="form-group"><label class="form-label">曲名</label><input type="text" class="form-input" id="unrel-title" placeholder="曲名を入力"></div>
+      <div class="form-group"><label class="form-label">アーティスト名</label><input type="text" class="form-input" id="unrel-artist" placeholder="アーティスト名を入力"></div>
+      <div class="form-group"><label class="form-label">関連リンクURL（任意）</label><input type="url" class="form-input" id="unrel-url" placeholder="https://..."></div>
+      <div class="form-group"><label class="form-label">リンクボタンのラベル</label><input type="text" class="form-input" id="unrel-btn-label" placeholder="例: 詳細を見る / 歌詞"></div>
+      <button type="button" class="primary-submit" id="unrel-submit-btn" onclick="addUnreleasedBlock()">アップロードして追加</button>
     </div>
   </div>
+</div>
 
-  <div class="modal-backdrop" id="design-modal">
-    <div class="modal-sheet">
-      <div class="modal-header">
-        <span class="modal-title">デザイン設定</span>
-        <button type="button" class="close-modal" onclick="closeModal('design-modal')">X</button>
+<div class="modal-backdrop" id="design-modal">
+  <div class="modal-sheet">
+    <div class="modal-header"><span class="modal-title">デザイン設定</span><button type="button" class="close-modal" onclick="closeModal('design-modal')">X</button></div>
+    <div class="form-group">
+      <label class="form-label">フォント</label>
+      <div class="font-options">
+        <div class="font-card active" data-font="'Hiragino Kaku Gothic ProN', sans-serif" onclick="selectFont(this)">ゴシック体</div>
+        <div class="font-card" data-font="'Hiragino Mincho ProN', serif" onclick="selectFont(this)" style="font-family: 'Hiragino Mincho ProN', serif;">明朝体</div>
+        <div class="font-card" data-font="'Hiragino Maru Gothic ProN', sans-serif" onclick="selectFont(this)" style="font-family: 'Hiragino Maru Gothic ProN', sans-serif;">丸ゴシック</div>
       </div>
-      <div class="form-group">
-        <label class="form-label">フォント</label>
-        <div class="font-options">
-          <div class="font-card active" data-font="'Hiragino Kaku Gothic ProN', sans-serif" onclick="selectFont(this)">ゴシック体</div>
-          <div class="font-card" data-font="'Hiragino Mincho ProN', serif" onclick="selectFont(this)" style="font-family: 'Hiragino Mincho ProN', serif;">明朝体</div>
-          <div class="font-card" data-font="'Hiragino Maru Gothic ProN', sans-serif" onclick="selectFont(this)" style="font-family: 'Hiragino Maru Gothic ProN', sans-serif;">丸ゴシック</div>
-        </div>
-      </div>
-      <div class="form-group">
-        <label class="form-label">背景画像（任意）</label>
-        <input type="file" accept="image/*" class="form-input" id="input-bg-image" onchange="handleBgImage(this)">
-      </div>
-      <div class="form-group">
-        <label class="form-label">背景の白フィルター濃さ: <span id="opacity-val">85</span>%</label>
-        <input type="range" id="opacity-slider" min="10" max="100" value="85" style="width:100%;" oninput="updateBgOpacity(this.value)">
-      </div>
-      <button type="button" class="primary-submit" onclick="closeModal('design-modal')">完了</button>
     </div>
-  </div>
-
-  <div class="modal-backdrop" id="link-modal">
-    <div class="modal-sheet">
-      <div class="modal-header">
-        <span class="modal-title">SNS・外部リンクを追加</span>
-        <button type="button" class="close-modal" onclick="closeModal('link-modal')">X</button>
-      </div>
-      <div class="form-group">
-        <label class="form-label">リンク名</label>
-        <input type="text" class="form-input" id="link-title" placeholder="例: X / Instagram / YouTube">
-      </div>
-      <div class="form-group">
-        <label class="form-label">URL</label>
-        <input type="url" class="form-input" id="link-url" placeholder="https://...">
-      </div>
-      <button type="button" class="primary-submit" onclick="addLinkBlock()">追加する</button>
+    <div class="form-group" style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <div><label class="form-label">文字の色</label><input type="color" id="input-text-color" value="#1f2937" style="width:100%; height:40px; border:1px solid var(--border-color); border-radius:8px; background:#fff;" oninput="updateColors()"></div>
+      <div><label class="form-label">ボックスの背景色</label><input type="color" id="input-card-color" value="#ffffff" style="width:100%; height:40px; border:1px solid var(--border-color); border-radius:8px; background:#fff;" oninput="updateColors()"></div>
     </div>
+    <div class="form-group"><label class="form-label">ボックスの不透明度: <span id="card-opacity-val">100</span>%</label><input type="range" id="card-opacity-slider" min="10" max="100" value="100" style="width:100%;" oninput="updateColors()"></div>
+    <div class="form-group"><label class="form-label">背景画像（任意）</label><input type="file" accept="image/*" class="form-input" id="input-bg-image" onchange="handleBgImage(this)"></div>
+    <div class="form-group"><label class="form-label">背景の白フィルター濃さ: <span id="opacity-val">85</span>%</label><input type="range" id="opacity-slider" min="10" max="100" value="85" style="width:100%;" oninput="updateBgOpacity(this.value)"></div>
+    <button type="button" class="primary-submit" onclick="closeModal('design-modal')">完了</button>
   </div>
+</div>
 
-  <div class="modal-backdrop" id="text-modal">
-    <div class="modal-sheet">
-      <div class="modal-header">
-        <span class="modal-title">テキストを追加</span>
-        <button type="button" class="close-modal" onclick="closeModal('text-modal')">X</button>
-      </div>
-      <div class="form-group">
-        <label class="form-label">文章</label>
-        <textarea class="form-textarea" id="text-content" placeholder="好きな曲の解説やメッセージなど"></textarea>
-      </div>
-      <button type="button" class="primary-submit" onclick="addTextBlock()">追加する</button>
-    </div>
+<div class="modal-backdrop" id="link-modal">
+  <div class="modal-sheet">
+    <div class="modal-header"><span class="modal-title">SNS・外部リンクを追加</span><button type="button" class="close-modal" onclick="closeModal('link-modal')">X</button></div>
+    <div class="form-group"><label class="form-label">リンク名</label><input type="text" class="form-input" id="link-title" placeholder="例: X / Instagram / YouTube"></div>
+    <div class="form-group"><label class="form-label">URL</label><input type="url" class="form-input" id="link-url" placeholder="https://..."></div>
+    <button type="button" class="primary-submit" onclick="addLinkBlock()">追加する</button>
   </div>
+</div>
 
-  <div class="modal-backdrop" id="image-modal">
-    <div class="modal-sheet">
-      <div class="modal-header">
-        <span class="modal-title">画像を追加</span>
-        <button type="button" class="close-modal" onclick="closeModal('image-modal')">X</button>
-      </div>
-      <div class="form-group">
-        <label class="form-label">画像を選択</label>
-        <input type="file" accept="image/*" class="form-input" id="img-block-file">
-      </div>
-      <button type="button" class="primary-submit" id="img-submit-btn" onclick="addImageBlock()">アップロードして追加</button>
-    </div>
+<div class="modal-backdrop" id="text-modal">
+  <div class="modal-sheet">
+    <div class="modal-header"><span class="modal-title">テキストを追加</span><button type="button" class="close-modal" onclick="closeModal('text-modal')">X</button></div>
+    <div class="form-group"><label class="form-label">文章</label><textarea class="form-textarea" id="text-content" placeholder="好きな曲の解説やメッセージなど"></textarea></div>
+    <button type="button" class="primary-submit" onclick="addTextBlock()">追加する</button>
   </div>
+</div>
 
-  <div class="modal-backdrop" id="spacer-modal">
-    <div class="modal-sheet">
-      <div class="modal-header">
-        <span class="modal-title">余白（スペーサー）を追加</span>
-        <button type="button" class="close-modal" onclick="closeModal('spacer-modal')">X</button>
-      </div>
-      <div class="form-group">
-        <label class="form-label">余白の高さ</label>
-        <select class="form-select" id="spacer-size">
-          <option value="sm">小（16px）</option>
-          <option value="md" selected>中（36px）</option>
-          <option value="lg">大（64px）</option>
-        </select>
-      </div>
-      <button type="button" class="primary-submit" onclick="addSpacerBlock()">追加する</button>
-    </div>
+<div class="modal-backdrop" id="image-modal">
+  <div class="modal-sheet">
+    <div class="modal-header"><span class="modal-title">画像を追加</span><button type="button" class="close-modal" onclick="closeModal('image-modal')">X</button></div>
+    <div class="form-group"><label class="form-label">画像を選択</label><input type="file" accept="image/*" class="form-input" id="img-block-file"></div>
+    <button type="button" class="primary-submit" id="img-submit-btn" onclick="addImageBlock()">アップロードして追加</button>
   </div>
+</div>
 
-  <script>
-    var SB_URL = 'https://' + 'wqzmxfwuvrfutlrwhexu' + '.supabase.co';
-    var SB_KEY = 'sb_publishable_7P3zfAs0aJd5FjPP_3J5bg_aEmxdrfg';
+<div class="modal-backdrop" id="spacer-modal">
+  <div class="modal-sheet">
+    <div class="modal-header"><span class="modal-title">余白（スペーサー）を追加</span><button type="button" class="close-modal" onclick="closeModal('spacer-modal')">X</button></div>
+    <div class="form-group"><label class="form-label">余白の高さ</label><select class="form-select" id="spacer-size"><option value="sm">小（16px）</option><option value="md" selected>中（36px）</option><option value="lg">大（64px）</option></select></div>
+    <button type="button" class="primary-submit" onclick="addSpacerBlock()">追加する</button>
+  </div>
+</div>
 
-    var supabaseClient = null;
-    var currentUser = null;
-    var isOwner = false;
-    var authMode = 'signup';
+<script>
+var SB_URL = 'https://' + 'wqzmxfwuvrfutlrwhexu' + '.supabase.co';
+var SB_KEY = 'sb_publishable_7P3zfAs0aJd5FjPP_3J5bg_aEmxdrfg';
+var supabaseClient = null, currentUser = null, isOwner = false, authMode = 'signup';
+var state = {
+  slug: '', profile: { name: '', bio: '', avatar: '' }, blocks: [],
+  design: { font: "'Hiragino Kaku Gothic ProN', sans-serif", bgImage: '', bgOpacity: 85, textColor: '#1f2937', cardColor: '#ffffff', cardOpacity: 100 }
+};
+var audioEl = document.getElementById('global-audio'), currentlyPlayingId = null;
 
-    var state = {
-      slug: '',
-      profile: { name: '', bio: '', avatar: '' },
-      blocks: [],
-      design: { font: "'Hiragino Kaku Gothic ProN', sans-serif", bgImage: '', bgOpacity: 85 }
+function switchAuthTab(mode) {
+  authMode = mode; document.getElementById('auth-msg').textContent = '';
+  document.getElementById('auth-tab-signup').classList.toggle('active', mode === 'signup');
+  document.getElementById('auth-tab-login').classList.toggle('active', mode === 'login');
+  document.getElementById('slug-group').style.display = mode === 'signup' ? 'block' : 'none';
+  document.getElementById('auth-submit-btn').textContent = mode === 'signup' ? 'アカウントを作成して始める' : 'ログイン';
+}
+
+function loadSdkAndInit() {
+  var s = document.createElement('script');
+  s.src = 'https://' + 'cdn.jsdelivr.net' + '/npm/@supabase/supabase-js@2';
+  s.onload = function() { supabaseClient = window.supabase.createClient(SB_URL, SB_KEY); routePage(); };
+  document.head.appendChild(s);
+}
+
+async function ensureUserPage(user, preferredSlug) {
+  var fallbackSlug = preferredSlug || ('user_' + user.id.slice(0, 6));
+  try {
+    var res = await supabaseClient.from('pages').select('*').eq('id', user.id).maybeSingle();
+    if (res && res.data) return res.data;
+    await supabaseClient.from('pages').insert({ id: user.id, slug: fallbackSlug, profile: { name: '', bio: '', avatar: '' }, blocks: [], design: state.design });
+    var res2 = await supabaseClient.from('pages').select('*').eq('id', user.id).maybeSingle();
+    if (res2 && res2.data) return res2.data;
+  } catch (e) {}
+  return { id: user.id, slug: fallbackSlug, profile: { name: '', bio: '', avatar: '' }, blocks: [], design: state.design };
+}
+
+async function routePage() {
+  if (!supabaseClient) return;
+  var hashSlug = location.hash.replace('#', '').trim();
+  var sessRes = await supabaseClient.auth.getSession();
+  currentUser = sessRes.data && sessRes.data.session ? sessRes.data.session.user : null;
+  if (hashSlug) {
+    var pageRes = await supabaseClient.from('pages').select('*').eq('slug', hashSlug).maybeSingle();
+    if (pageRes.error || !pageRes.data) {
+      if (currentUser) {
+        var myPage = await ensureUserPage(currentUser, hashSlug);
+        state = { slug: myPage.slug, profile: myPage.profile || { name: '', bio: '', avatar: '' }, blocks: myPage.blocks || [], design: Object.assign({}, state.design, myPage.design) };
+        isOwner = true; showAppView(false); return;
+      }
+      location.hash = ''; return routePage();
+    }
+    var d = pageRes.data;
+    state = { slug: d.slug, profile: d.profile || { name: '', bio: '', avatar: '' }, blocks: d.blocks || [], design: Object.assign({}, state.design, d.design) };
+    isOwner = currentUser && currentUser.id === d.id;
+    showAppView(!isOwner);
+  } else if (currentUser) {
+    var myData = await ensureUserPage(currentUser, '');
+    state = { slug: myData.slug, profile: myData.profile || { name: '', bio: '', avatar: '' }, blocks: myData.blocks || [], design: Object.assign({}, state.design, myData.design) };
+    isOwner = true; showAppView(false);
+  } else {
+    document.getElementById('auth-view').style.display = 'block';
+    document.getElementById('app-view').style.display = 'none';
+  }
+}
+window.addEventListener('hashchange', routePage);
+function goHome(e) { e.preventDefault(); location.hash = ''; routePage(); }
+
+async function handleAuthSubmit() {
+  var msgEl = document.getElementById('auth-msg');
+  if (!supabaseClient) { msgEl.textContent = '接続中です。少し待って押してください。'; return; }
+  var email = document.getElementById('auth-email').value.trim();
+  var password = document.getElementById('auth-password').value;
+  var slug = document.getElementById('auth-slug').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+  msgEl.textContent = '';
+  if (!email || !password) { msgEl.textContent = 'メールアドレスとパスワードを入力してください'; return; }
+  var submitBtn = document.getElementById('auth-submit-btn'), origText = submitBtn.textContent;
+  submitBtn.textContent = '接続中...'; submitBtn.disabled = true;
+  try {
+    if (authMode === 'signup') {
+      if (!slug || slug.length < 3) { msgEl.textContent = 'ユーザーIDは3文字以上の半角英数字で入力してください'; return; }
+      var ex = await supabaseClient.from('pages').select('slug').eq('slug', slug).maybeSingle();
+      if (ex && ex.data) { msgEl.textContent = 'このユーザーIDはすでに使われています'; return; }
+      var signUpRes = await supabaseClient.auth.signUp({ email: email, password: password });
+      if (signUpRes.error) { msgEl.textContent = '登録エラー: ' + signUpRes.error.message; return; }
+      if (signUpRes.data && signUpRes.data.user) {
+        currentUser = signUpRes.data.user;
+        var created = await ensureUserPage(currentUser, slug);
+        state = { slug: created.slug, profile: created.profile || { name: '', bio: '', avatar: '' }, blocks: created.blocks || [], design: Object.assign({}, state.design, created.design) };
+        isOwner = true; showAppView(false);
+      }
+    } else {
+      var signInRes = await supabaseClient.auth.signInWithPassword({ email: email, password: password });
+      if (signInRes.error) { msgEl.textContent = 'ログインエラー: ' + signInRes.error.message; return; }
+      if (signInRes.data && signInRes.data.user) {
+        currentUser = signInRes.data.user;
+        var myPage = await ensureUserPage(currentUser, slug);
+        state = { slug: myPage.slug, profile: myPage.profile || { name: '', bio: '', avatar: '' }, blocks: myPage.blocks || [], design: Object.assign({}, state.design, myPage.design) };
+        isOwner = true; showAppView(false);
+      }
+    }
+  } finally { submitBtn.textContent = origText; submitBtn.disabled = false; }
+}
+
+async function logout() {
+  await supabaseClient.auth.signOut();
+  currentUser = null; isOwner = false; location.hash = '';
+  document.getElementById('app-view').style.display = 'none';
+  document.getElementById('auth-view').style.display = 'block';
+}
+
+function showAppView(forcePreview) {
+  document.getElementById('auth-view').style.display = 'none';
+  document.getElementById('app-view').style.display = 'block';
+  document.getElementById('edit-name-input').value = state.profile.name || '';
+  document.getElementById('edit-bio-input').value = state.profile.bio || '';
+  document.getElementById('preview-name-display').textContent = state.profile.name || '';
+  document.getElementById('preview-bio-display').textContent = state.profile.bio || '';
+  document.getElementById('avatar-display').innerHTML = state.profile.avatar ? '<img src="' + state.profile.avatar + '" alt="avatar">' : '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+  document.documentElement.style.setProperty('--font-family', state.design.font);
+  if (state.design.bgImage) { var layer = document.getElementById('bg-image-layer'); layer.style.backgroundImage = "url('" + state.design.bgImage + "')"; layer.style.display = 'block'; }
+  var bgOp = state.design.bgOpacity !== undefined ? state.design.bgOpacity : 85;
+  document.getElementById('bg-overlay-layer').style.opacity = bgOp / 100;
+  document.getElementById('opacity-slider').value = bgOp;
+  document.getElementById('opacity-val').textContent = bgOp;
+  document.getElementById('input-text-color').value = state.design.textColor || '#1f2937';
+  document.getElementById('input-card-color').value = state.design.cardColor || '#ffffff';
+  var cardOp = state.design.cardOpacity !== undefined ? state.design.cardOpacity : 100;
+  document.getElementById('card-opacity-slider').value = cardOp;
+  document.getElementById('card-opacity-val').textContent = cardOp;
+  applyColors();
+  document.getElementById('my-share-url').textContent = location.origin + location.pathname + '#' + state.slug;
+  if (forcePreview) { document.body.classList.add('preview-mode'); document.getElementById('preview-return-bar').style.display = 'none'; }
+  else { setMode('edit'); }
+  renderBlocks();
+}
+
+function setMode(mode) {
+  if (mode === 'preview') { syncProfile(); document.body.classList.add('preview-mode'); if (isOwner) document.getElementById('preview-return-bar').style.display = 'block'; }
+  else { document.body.classList.remove('preview-mode'); document.getElementById('preview-return-bar').style.display = 'none'; document.getElementById('btn-edit-mode').classList.add('active'); document.getElementById('btn-preview-mode').classList.remove('active'); }
+}
+
+function copyShareUrl() { navigator.clipboard.writeText(document.getElementById('my-share-url').textContent); alert('公開URLをコピーしました！'); }
+
+async function saveToCloud() {
+  if (!currentUser) return;
+  var btn = document.getElementById('save-btn'); btn.textContent = '保存中...'; syncProfile();
+  var res = await supabaseClient.from('pages').upsert({ id: currentUser.id, slug: state.slug, profile: state.profile, blocks: state.blocks, design: state.design, updated_at: new Date().toISOString() });
+  if (res.error) { alert('保存エラー: ' + res.error.message); btn.textContent = '保存'; }
+  else { btn.textContent = '保存完了'; setTimeout(function() { btn.textContent = '保存'; }, 1500); }
+}
+
+async function uploadFileToCloud(file) {
+  var ext = file.name.split('.').pop() || 'bin';
+  var filePath = currentUser.id + '/' + Date.now() + '_' + Math.random().toString(36).slice(2, 8) + '.' + ext;
+  var up = await supabaseClient.storage.from('media').upload(filePath, file);
+  if (up.error) throw up.error;
+  return supabaseClient.storage.from('media').getPublicUrl(filePath).data.publicUrl;
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function triggerAvatarUpload() { if (!document.body.classList.contains('preview-mode') && isOwner) document.getElementById('hidden-avatar-input').click(); }
+
+async function handleAvatarChange(input) {
+  if (input.files && input.files[0]) {
+    try { var url = await uploadFileToCloud(input.files[0]); state.profile.avatar = url; document.getElementById('avatar-display').innerHTML = '<img src="' + url + '" alt="avatar">'; await saveToCloud(); }
+    catch (e) { alert('画像のアップロードに失敗しました'); }
+  }
+}
+
+function syncProfile() {
+  state.profile.name = document.getElementById('edit-name-input').value;
+  state.profile.bio = document.getElementById('edit-bio-input').value;
+  document.getElementById('preview-name-display').textContent = state.profile.name;
+  document.getElementById('preview-bio-display').textContent = state.profile.bio;
+}
+
+function switchMusicTab(tab) {
+  document.getElementById('tab-search').classList.toggle('active', tab === 'search');
+  document.getElementById('tab-file').classList.toggle('active', tab === 'file');
+  document.getElementById('panel-search').style.display = tab === 'search' ? 'block' : 'none';
+  document.getElementById('panel-file').style.display = tab === 'file' ? 'block' : 'none';
+}
+
+function selectFont(el) {
+  document.querySelectorAll('.font-card').forEach(function(c) { c.classList.remove('active'); });
+  el.classList.add('active'); state.design.font = el.dataset.font;
+  document.documentElement.style.setProperty('--font-family', el.dataset.font);
+}
+
+function updateColors() {
+  state.design.textColor = document.getElementById('input-text-color').value;
+  state.design.cardColor = document.getElementById('input-card-color').value;
+  state.design.cardOpacity = Number(document.getElementById('card-opacity-slider').value);
+  document.getElementById('card-opacity-val').textContent = state.design.cardOpacity;
+  applyColors();
+}
+
+function applyColors() {
+  var textColor = state.design.textColor || '#1f2937';
+  var hex = state.design.cardColor || '#ffffff';
+  var alpha = (state.design.cardOpacity !== undefined ? state.design.cardOpacity : 100) / 100;
+  var r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+  document.documentElement.style.setProperty('--text-main', textColor);
+  document.documentElement.style.setProperty('--card-bg', 'rgba(' + r + ',' + g + ',' + b + ',' + alpha + ')');
+}
+
+async function handleBgImage(input) {
+  if (input.files && input.files[0]) {
+    try { var url = await uploadFileToCloud(input.files[0]); state.design.bgImage = url; var layer = document.getElementById('bg-image-layer'); layer.style.backgroundImage = "url('" + url + "')"; layer.style.display = 'block'; }
+    catch (e) { alert('背景画像のアップロードに失敗しました'); }
+  }
+}
+
+function updateBgOpacity(val) { state.design.bgOpacity = Number(val); document.getElementById('opacity-val').textContent = val; document.getElementById('bg-overlay-layer').style.opacity = val / 100; }
+
+function renderSearchResults(results) {
+  var resultsEl = document.getElementById('itunes-results');
+  if (!results || results.length === 0) { resultsEl.innerHTML = '<p style="font-size:13px; color:#6b7280; text-align:center; padding:20px 0;">曲が見つかりませんでした</p>'; return; }
+  resultsEl.innerHTML = '';
+  results.forEach(function(item) {
+    var highResCover = item.artworkUrl100.replace('100x100bb', '600x600bb');
+    var div = document.createElement('div'); div.className = 'search-item';
+    div.innerHTML = '<img src="' + item.artworkUrl100 + '" alt="cover"><div style="flex:1; min-width:0;"><div style="font-size:14px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + escapeHtml(item.trackName) + '</div><div style="font-size:12px; color:#6b7280; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + escapeHtml(item.artistName) + '</div></div>';
+    div.onclick = async function() {
+      var qStr = encodeURIComponent(item.trackName + ' ' + item.artistName);
+      state.blocks.push({ id: Date.now().toString(), type: 'streaming', title: item.trackName, artist: item.artistName, cover: highResCover, previewUrl: item.previewUrl, appleUrl: item.trackViewUrl, spotifyUrl: 'https://' + 'spotify.com' + qStr, ytMusicUrl: 'https://' + 'youtube.com' + qStr });
+      renderBlocks(); closeModal('music-modal'); await saveToCloud();
     };
+    resultsEl.appendChild(div);
+  });
+}
 
-    var audioEl = document.getElementById('global-audio');
-    var currentlyPlayingId = null;
+async function searchItunes() {
+  var q = document.getElementById('itunes-query').value.trim(); if (!q) return;
+  var resultsEl = document.getElementById('itunes-results');
+  resultsEl.innerHTML = '<p style="font-size:13px; color:#6b7280; text-align:center; padding:20px 0;">検索中...</p>';
+  try {
+    var res = await fetch('https://' + 'apple.com' + encodeURIComponent(q) + '&entity=song&country=JP&limit=10');
+    var data = await res.json(); renderSearchResults(data.results);
+  } catch (e) { resultsEl.innerHTML = '<p style="font-size:13px; color:#dc2626; text-align:center; padding:20px 0;">検索に失敗しました</p>'; }
+}
 
-    function switchAuthTab(mode) {
-      authMode = mode;
-      document.getElementById('auth-msg').textContent = '';
-      if (mode === 'signup') {
-        document.getElementById('auth-tab-signup').classList.add('active');
-        document.getElementById('auth-tab-login').classList.remove('active');
-        document.getElementById('slug-group').style.display = 'block';
-        document.getElementById('auth-submit-btn').textContent = 'アカウントを作成して始める';
-      } else {
-        document.getElementById('auth-tab-login').classList.add('active');
-        document.getElementById('auth-tab-signup').classList.remove('active');
-        document.getElementById('slug-group').style.display = 'none';
-        document.getElementById('auth-submit-btn').textContent = 'ログイン';
-      }
+async function addUnreleasedBlock() {
+  var coverFile = document.getElementById('unrel-cover').files[0], mediaFile = document.getElementById('unrel-media').files[0];
+  var title = document.getElementById('unrel-title').value.trim() || 'Untitled Track';
+  var artist = document.getElementById('unrel-artist').value.trim() || state.profile.name || 'Unknown Artist';
+  var customUrl = document.getElementById('unrel-url').value.trim(), btnLabel = document.getElementById('unrel-btn-label').value.trim() || '詳細を見る';
+  if (!mediaFile) { alert('音声または動画ファイルを選択してください'); return; }
+  var btn = document.getElementById('unrel-submit-btn'); btn.textContent = 'アップロード中...'; btn.disabled = true;
+  try {
+    var coverUrl = coverFile ? await uploadFileToCloud(coverFile) : '', audioUrl = await uploadFileToCloud(mediaFile);
+    state.blocks.push({ id: Date.now().toString(), type: 'unreleased', title: title, artist: artist, cover: coverUrl, audioUrl: audioUrl, customUrl: customUrl, btnLabel: btnLabel });
+    ['unrel-cover','unrel-media','unrel-title','unrel-artist','unrel-url','unrel-btn-label'].forEach(function(id){ document.getElementById(id).value = ''; });
+    renderBlocks(); closeModal('music-modal'); await saveToCloud();
+  } catch (e) { alert('アップロードエラー'); } finally { btn.textContent = 'アップロードして追加'; btn.disabled = false; }
+}
+
+async function addLinkBlock() {
+  var title = document.getElementById('link-title').value.trim(), url = document.getElementById('link-url').value.trim();
+  if (!title || !url) return;
+  state.blocks.push({ id: Date.now().toString(), type: 'link', title: title, url: url });
+  document.getElementById('link-title').value = ''; document.getElementById('link-url').value = '';
+  renderBlocks(); closeModal('link-modal'); await saveToCloud();
+}
+
+async function addTextBlock() {
+  var text = document.getElementById('text-content').value.trim(); if (!text) return;
+  state.blocks.push({ id: Date.now().toString(), type: 'text', text: text });
+  document.getElementById('text-content').value = ''; renderBlocks(); closeModal('text-modal'); await saveToCloud();
+}
+
+async function addImageBlock() {
+  var file = document.getElementById('img-block-file').files[0]; if (!file) return;
+  var btn = document.getElementById('img-submit-btn'); btn.textContent = 'アップロード中...'; btn.disabled = true;
+  try {
+    var url = await uploadFileToCloud(file); state.blocks.push({ id: Date.now().toString(), type: 'image', url: url });
+    document.getElementById('img-block-file').value = ''; renderBlocks(); closeModal('image-modal'); await saveToCloud();
+  } catch (e) { alert('画像のアップロードに失敗しました'); } finally { btn.textContent = 'アップロードして追加'; btn.disabled = false; }
+}
+
+async function addSpacerBlock() {
+  state.blocks.push({ id: Date.now().toString(), type: 'spacer', size: document.getElementById('spacer-size').value });
+  renderBlocks(); closeModal('spacer-modal'); await saveToCloud();
+}
+
+function toggleAudio(id, url) {
+  if (!url) { alert('この曲には試聴音源がありません'); return; }
+  if (currentlyPlayingId === id && !audioEl.paused) { audioEl.pause(); currentlyPlayingId = null; }
+  else { audioEl.src = url; audioEl.play(); currentlyPlayingId = id; }
+  renderBlocks();
+}
+audioEl.onended = function() { currentlyPlayingId = null; renderBlocks(); };
+
+function moveBlock(index, dir) {
+  var target = index + dir; if (target < 0 || target >= state.blocks.length) return;
+  var temp = state.blocks[index]; state.blocks[index] = state.blocks[target]; state.blocks[target] = temp; renderBlocks();
+}
+
+function deleteBlock(index) {
+  if (state.blocks[index].id === currentlyPlayingId) { audioEl.pause(); currentlyPlayingId = null; }
+  state.blocks.splice(index, 1); renderBlocks();
+}
+
+function renderBlocks() {
+  var listEl = document.getElementById('block-list'); listEl.innerHTML = '';
+  state.blocks.forEach(function(b, idx) {
+    var wrapper = document.createElement('div'); wrapper.className = 'block-item';
+    var controlsHtml = '<div class="block-controls edit-only"><button type="button" class="ctrl-btn" onclick="moveBlock(' + idx + ', -1)">↑</button><button type="button" class="ctrl-btn" onclick="moveBlock(' + idx + ', 1)">↓</button><button type="button" class="ctrl-btn danger" onclick="deleteBlock(' + idx + ')">X</button></div>';
+    var bodyHtml = '', isPlaying = currentlyPlayingId === b.id;
+    var playIcon = isPlaying ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>' : '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="margin-left:2px;"><polygon points="5 3 19 12 5 21 5 3"/></svg>';
+    if (b.type === 'streaming') {
+      bodyHtml = '<div class="card"><div class="music-card-top"><img class="cover-art" src="' + b.cover + '" alt="cover"><div class="track-meta"><div class="track-title">' + escapeHtml(b.title) + '</div><div class="track-artist">' + escapeHtml(b.artist) + '</div></div><button type="button" class="play-btn ' + (isPlaying ? 'playing' : '') + '" onclick="toggleAudio(\'' + b.id + '\', \'' + b.previewUrl + '\')">' + playIcon + '</button></div><div class="streaming-links"><a href="' + b.appleUrl + '" target="_blank" class="stream-btn">Apple Music</a><a href="' + b.spotifyUrl + '" target="_blank" class="stream-btn">Spotify</a><a href="' + b.ytMusicUrl + '" target="_blank" class="stream-btn">YT Music</a></div></div>';
+    } else if (b.type === 'unreleased') {
+      var coverTag = b.cover ? '<img class="cover-art" src="' + b.cover + '" alt="cover">' : '<div class="cover-art" style="display:flex;align-items:center;justify-content:center;color:#9ca3af;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>';
+      var linkPart = b.customUrl ? '<div class="streaming-links single"><a href="' + escapeHtml(b.customUrl) + '" target="_blank" class="stream-btn">' + escapeHtml(b.btnLabel) + '</a></div>' : '';
+      bodyHtml = '<div class="card"><div class="music-card-top">' + coverTag + '<div class="track-meta"><span class="track-badge">AUDIO / DEMO</span><div class="track-title">' + escapeHtml(b.title) + '</div><div class="track-artist">' + escapeHtml(b.artist) + '</div></div><button type="button" class="play-btn ' + (isPlaying ? 'playing' : '') + '" onclick="toggleAudio(\'' + b.id + '\', \'' + b.audioUrl + '\')">' + playIcon + '</button></div>' + linkPart + '</div>';
+    } else if (b.type === 'link') {
+      bodyHtml = '<a href="' + escapeHtml(b.url) + '" target="_blank" class="link-block-btn"><span>' + escapeHtml(b.title) + '</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></a>';
+    } else if (b.type === 'text') {
+      bodyHtml = '<div class="card text-block">' + escapeHtml(b.text) + '</div>';
+    } else if (b.type === 'image') {
+      bodyHtml = '<div class="image-block"><img src="' + b.url + '" alt="uploaded"></div>';
+    } else if (b.type === 'spacer') {
+      var labelMap = { sm: '余白（小）', md: '余白（中）', lg: '余白（大）' };
+      bodyHtml = '<div class="spacer-block spacer-' + b.size + '"><span class="spacer-label edit-only">' + labelMap[b.size] + '</span></div>';
     }
+    wrapper.innerHTML = controlsHtml + bodyHtml; listEl.appendChild(wrapper);
+  });
+}
 
-    function loadSdkAndInit() {
-      var s = document.createElement('script');
-      var cdnHost = 'cdn.' + 'jsdelivr.net';
-      s.src = 'https://' + cdnHost + '/npm/@supabase/supabase-js@2';
-      s.onload = function() {
-        supabaseClient = window.supabase.createClient(SB_URL, SB_KEY);
-        routePage();
-      };
-      document.head.appendChild(s);
-    }
-
-    async function ensureUserPage(user, preferredSlug) {
-      var fallbackSlug = preferredSlug || ('user_' + user.id.slice(0, 6));
-      try {
-        var res = await supabaseClient.from('pages').select('*').eq('id', user.id).maybeSingle();
-        if (res && res.data) return res.data;
-
-        await supabaseClient.from('pages').insert({
-          id: user.id,
-          slug: fallbackSlug,
-          profile: { name: '', bio: '', avatar: '' },
-          blocks: [],
-          design: state.design
-        });
-
-        var res2 = await supabaseClient.from('pages').select('*').eq('id', user.id).maybeSingle();
-        if (res2 && res2.data) return res2.data;
-      } catch (e) {
-        console.log('ensureUserPage fallback:', e);
-      }
-      return {
-        id: user.id,
-        slug: fallbackSlug,
-        profile: { name: '', bio: '', avatar: '' },
-        blocks: [],
-        design: state.design
-      };
-    }
-
-    async function routePage() {
-      if (!supabaseClient) return;
-      var hashSlug = location.hash.replace('#', '').trim();
-      var sessRes = await supabaseClient.auth.getSession();
-      currentUser = sessRes.data && sessRes.data.session ? sessRes.data.session.user : null;
-
-      if (hashSlug) {
-        var pageRes = await supabaseClient.from('pages').select('*').eq('slug', hashSlug).maybeSingle();
-        if (pageRes.error || !pageRes.data) {
-          if (currentUser) {
-            var myPage = await ensureUserPage(currentUser, hashSlug);
-            state = { slug: myPage.slug, profile: myPage.profile || { name: '', bio: '', avatar: '' }, blocks: myPage.blocks || [], design: myPage.design || state.design };
-            isOwner = true;
-            showAppView(false);
-            return;
-          }
-          location.hash = '';
-          return routePage();
-        }
-        var d = pageRes.data;
-        state = {
-          slug: d.slug,
-          profile: d.profile || { name: '', bio: '', avatar: '' },
-          blocks: d.blocks || [],
-          design: d.design || state.design
-        };
-        isOwner = currentUser && currentUser.id === d.id;
-        showAppView(!isOwner);
-      } else if (currentUser) {
-        var myData = await ensureUserPage(currentUser, '');
-        state = {
-          slug: myData.slug,
-          profile: myData.profile || { name: '', bio: '', avatar: '' },
-          blocks: myData.blocks || [],
-          design: myData.design || state.design
-        };
-        isOwner = true;
-        showAppView(false);
-      } else {
-        document.getElementById('auth-view').style.display = 'block';
-        document.getElementById('app-view').style.display = 'none';
-      }
-    }
-
-    window.addEventListener('hashchange', routePage);
-
-    function goHome(e) {
-      e.preventDefault();
-      location.hash = '';
-      routePage();
-    }
-
-    async function handleAuthSubmit() {
-      var msgEl = document.getElementById('auth-msg');
-      if (!supabaseClient) {
-        msgEl.textContent = 'サーバーと接続中です。少し待ってからもう一度押してください。';
-        return;
-      }
-      var email = document.getElementById('auth-email').value.trim();
-      var password = document.getElementById('auth-password').value;
-      var rawSlug = document.getElementById('auth-slug').value.trim().toLowerCase();
-      var slug = rawSlug.replace(/[^a-z0-9_-]/g, '');
-      msgEl.textContent = '';
-
-      if (!email || !password) {
-        msgEl.textContent = 'メールアドレスとパスワードを入力してください';
-        return;
-      }
-
-      var submitBtn = document.getElementById('auth-submit-btn');
-      var origText = submitBtn.textContent;
-      submitBtn.textContent = '接続中...';
-      submitBtn.disabled = true;
-
-      try {
-        if (authMode === 'signup') {
-          if (!slug || slug.length < 3) {
-            msgEl.textContent = 'ユーザーIDは3文字以上の半角英数字で入力してください';
-            return;
-          }
-          var ex = await supabaseClient.from('pages').select('slug').eq('slug', slug).maybeSingle();
-          if (ex && ex.data) {
-            msgEl.textContent = 'このユーザーIDはすでに使われています';
-            return;
-          }
-          var signUpRes = await supabaseClient.auth.signUp({ email: email, password: password });
-          if (signUpRes.error) {
-            if (signUpRes.error.message.indexOf('already registered') !== -1) {
-              msgEl.textContent = 'このメアドは登録済みです。上の「ログイン」タブからログインしてください！';
-            } else {
-              msgEl.textContent = '登録エラー: ' + signUpRes.error.message;
-            }
-            return;
-          }
-          if (signUpRes.data && signUpRes.data.user) {
-            currentUser = signUpRes.data.user;
-            var created = await ensureUserPage(currentUser, slug);
-            state = { slug: created.slug, profile: created.profile || { name: '', bio: '', avatar: '' }, blocks: created.blocks || [], design: created.design || state.design };
-            isOwner = true;
-            showAppView(false);
-          } else {
-            msgEl.textContent = '確認メールが送信されました。メール内のリンクを押してください。';
-          }
-        } else {
-          var signInRes = await supabaseClient.auth.signInWithPassword({ email: email, password: password });
-          if (signInRes.error) {
-            msgEl.textContent = 'ログインエラー: ' + signInRes.error.message;
-            return;
-          }
-          if (signInRes.data && signInRes.data.user) {
-            currentUser = signInRes.data.user;
-            var myPage = await ensureUserPage(currentUser, slug);
-            state = { slug: myPage.slug, profile: myPage.profile || { name: '', bio: '', avatar: '' }, blocks: myPage.blocks || [], design: myPage.design || state.design };
-            isOwner = true;
-            showAppView(false);
-          } else {
-            msgEl.textContent = 'ログイン情報が取得できませんでした。もう一度お試しください。';
-          }
-        }
-      } catch (err) {
-        msgEl.textContent = '通信エラー: ' + (err && err.message ? err.message : '再試行してください');
-      } finally {
-        submitBtn.textContent = origText;
-        submitBtn.disabled = false;
-      }
-    }
-
-    async function logout() {
-      await supabaseClient.auth.signOut();
-      currentUser = null;
-      isOwner = false;
-      location.hash = '';
-      document.getElementById('app-view').style.display = 'none';
-      document.getElementById('auth-view').style.display = 'block';
-    }
-
-    function showAppView(forcePreview) {
-      document.getElementById('auth-view').style.display = 'none';
-      document.getElementById('app-view').style.display = 'block';
-
-      document.getElementById('edit-name-input').value = state.profile.name || '';
-      document.getElementById('edit-bio-input').value = state.profile.bio || '';
-      document.getElementById('preview-name-display').textContent = state.profile.name || '';
-      document.getElementById('preview-bio-display').textContent = state.profile.bio || '';
-
-      if (state.profile.avatar) {
-        document.getElementById('avatar-display').innerHTML = '<img src="' + state.profile.avatar + '" alt="avatar">';
-      } else {
-        document.getElementById('avatar-display').innerHTML = '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
-      }
-
-      document.documentElement.style.setProperty('--font-family', state.design.font);
-      if (state.design.bgImage) {
-        var layer = document.getElementById('bg-image-layer');
-        layer.style.backgroundImage = "url('" + state.design.bgImage + "')";
-        layer.style.display = 'block';
-      }
-      document.getElementById('bg-overlay-layer').style.opacity = (state.design.bgOpacity || 85) / 100;
-      document.getElementById('opacity-slider').value = state.design.bgOpacity || 85;
-      document.getElementById('opacity-val').textContent = state.design.bgOpacity || 85;
-
-      var shareUrl = location.origin + location.pathname + '#' + state.slug;
-      document.getElementById('my-share-url').textContent = shareUrl;
-
-      if (forcePreview) {
-        document.body.classList.add('preview-mode');
-        document.getElementById('preview-return-bar').style.display = 'none';
-      } else {
-        setMode('edit');
-      }
-      renderBlocks();
-    }
-
-    function setMode(mode) {
-      if (mode === 'preview') {
-        syncProfile();
-        document.body.classList.add('preview-mode');
-        if (isOwner) document.getElementById('preview-return-bar').style.display = 'block';
-      } else {
-        document.body.classList.remove('preview-mode');
-        document.getElementById('preview-return-bar').style.display = 'none';
-        document.getElementById('btn-edit-mode').classList.add('active');
-        document.getElementById('btn-preview-mode').classList.remove('active');
-      }
-    }
-
-    function copyShareUrl() {
-      var url = document.getElementById('my-share-url').textContent;
-      navigator.clipboard.writeText(url);
-      alert('公開URLをコピーしました！SNSのプロフィールに貼り付けられます。');
-    }
-
-    async function saveToCloud() {
-      if (!currentUser) return;
-      var btn = document.getElementById('save-btn');
-      btn.textContent = '保存中...';
-      syncProfile();
-
-      var res = await supabaseClient.from('pages').upsert({
-        id: currentUser.id,
-        slug: state.slug,
-        profile: state.profile,
-        blocks: state.blocks,
-        design: state.design,
-        updated_at: new Date().toISOString()
-      });
-
-      if (res.error) {
-        alert('保存エラー: ' + res.error.message);
-        btn.textContent = '保存';
-      } else {
-        btn.textContent = '保存完了';
-        setTimeout(function() { btn.textContent = '保存'; }, 1500);
-      }
-    }
-
-    async function uploadFileToCloud(file) {
-      var ext = file.name.split('.').pop() || 'bin';
-      var filePath = currentUser.id + '/' + Date.now() + '_' + Math.random().toString(36).slice(2, 8) + '.' + ext;
-      var up = await supabaseClient.storage.from('media').upload(filePath, file);
-      if (up.error) throw up.error;
-      var pub = supabaseClient.storage.from('media').getPublicUrl(filePath);
-      return pub.data.publicUrl;
-    }
-
-    function openModal(id) { document.getElementById(id).classList.add('open'); }
-    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-
-    function triggerAvatarUpload() {
-      if (document.body.classList.contains('preview-mode') || !isOwner) return;
-      document.getElementById('hidden-avatar-input').click();
-    }
-
-    async function handleAvatarChange(input) {
-      if (input.files && input.files[0]) {
-        try {
-          var url = await uploadFileToCloud(input.files[0]);
-          state.profile.avatar = url;
-          document.getElementById('avatar-display').innerHTML = '<img src="' + url + '" alt="avatar">';
-          await saveToCloud();
-        } catch (e) {
-          alert('画像のアップロードに失敗しました');
-        }
-      }
-    }
-
-    function syncProfile() {
-      state.profile.name = document.getElementById('edit-name-input').value;
-      state.profile.bio = document.getElementById('edit-bio-input').value;
-      document.getElementById('preview-name-display').textContent = state.profile.name;
-      document.getElementById('preview-bio-display').textContent = state.profile.bio;
-    }
-
-    function switchMusicTab(tab) {
-      document.getElementById('tab-search').classList.toggle('active', tab === 'search');
-      document.getElementById('tab-file').classList.toggle('active', tab === 'file');
-      document.getElementById('panel-search').style.display = tab === 'search' ? 'block' : 'none';
-      document.getElementById('panel-file').style.display = tab === 'file' ? 'block' : 'none';
-    }
-
-    function selectFont(el) {
-      document.querySelectorAll('.font-card').forEach(function(c) { c.classList.remove('active'); });
-      el.classList.add('active');
-      state.design.font = el.dataset.font;
-      document.documentElement.style.setProperty('--font-family', el.dataset.font);
-    }
-
-    async function handleBgImage(input) {
-      if (input.files && input.files[0]) {
-        try {
-          var url = await uploadFileToCloud(input.files[0]);
-          state.design.bgImage = url;
-          var layer = document.getElementById('bg-image-layer');
-          layer.style.backgroundImage = "url('" + url + "')";
-          layer.style.display = 'block';
-        } catch (e) {
-          alert('背景画像のアップロードに失敗しました');
-        }
-      }
-    }
-
-    function updateBgOpacity(val) {
-      state.design.bgOpacity = Number(val);
-      document.getElementById('opacity-val').textContent = val;
-      document.getElementById('bg-overlay-layer').style.opacity = val / 100;
-    }
-
-    function renderSearchResults(results) {
-      var resultsEl = document.getElementById('itunes-results');
-      if (!results || results.length === 0) {
-        resultsEl.innerHTML = '<p style="font-size:13px; color:var(--text-sub); text-align:center; padding:20px 0;">曲が見つかりませんでした</p>';
-        return;
-      }
-      resultsEl.innerHTML = '';
-      results.forEach(function(item) {
-        var highResCover = item.artworkUrl100.replace('100x100bb', '600x600bb');
-        var div = document.createElement('div');
-        div.className = 'search-item';
-        div.innerHTML = '<img src="' + item.artworkUrl100 + '" alt="cover"><div style="flex:1; min-width:0;"><div style="font-size:14px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + escapeHtml(item.trackName) + '</div><div style="font-size:12px; color:var(--text-sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + escapeHtml(item.artistName) + '</div></div>';
-        div.onclick = async function() {
-          var queryStr = encodeURIComponent(item.trackName + ' ' + item.artistName);
-          var spBase = 'https://' + 'open.' + 'spotify.com' + '/search/';
-          var ytBase = 'https://' + 'music.' + 'youtube.com' + '/search?q=';
-          state.blocks.push({
-            id: Date.now().toString(),
-            type: 'streaming',
-            title: item.trackName,
-            artist: item.artistName,
-            cover: highResCover,
-            previewUrl: item.previewUrl,
-            appleUrl: item.trackViewUrl,
-            spotifyUrl: spBase + queryStr,
-            ytMusicUrl: ytBase + queryStr
-          });
-          renderBlocks();
-          closeModal('music-modal');
-          await saveToCloud();
-        };
-        resultsEl.appendChild(div);
-      });
-    }
-
-    async function searchItunes() {
-      var q = document.getElementById('itunes-query').value.trim();
-      if (!q) return;
-      var resultsEl = document.getElementById('itunes-results');
-      resultsEl.innerHTML = '<p style="font-size:13px; color:var(--text-sub); text-align:center; padding:20px 0;">検索中...</p>';
-      var host = 'itunes.' + 'apple.com';
-      var baseUrl = 'https://' + host + '/search?term=' + encodeURIComponent(q) + '&entity=song&country=JP&limit=10';
-      try {
-        var res = await fetch(baseUrl);
-        var data = await res.json();
-        renderSearchResults(data.results);
-      } catch (e) {
-        resultsEl.innerHTML = '<p style="font-size:13px; color:#dc2626; text-align:center; padding:20px 0;">検索に失敗しました</p>';
-      }
-    }
-
-    async function addUnreleasedBlock() {
-      var coverFile = document.getElementById('unrel-cover').files[0];
-      var mediaFile = document.getElementById('unrel-media').files[0];
-      var title = document.getElementById('unrel-title').value.trim() || 'Untitled Track';
-      var artist = document.getElementById('unrel-artist').value.trim() || state.profile.name || 'Unknown Artist';
-      var customUrl = document.getElementById('unrel-url').value.trim();
-      var btnLabel = document.getElementById('unrel-btn-label').value.trim() || '詳細を見る';
-
-      if (!mediaFile) {
-        alert('音声または動画ファイルを選択してください');
-        return;
-      }
-
-      var btn = document.getElementById('unrel-submit-btn');
-      btn.textContent = 'アップロード中...';
-      btn.disabled = true;
-
-      try {
-        var coverUrl = coverFile ? await uploadFileToCloud(coverFile) : '';
-        var audioUrl = await uploadFileToCloud(mediaFile);
-
-        state.blocks.push({
-          id: Date.now().toString(),
-          type: 'unreleased',
-          title: title,
-          artist: artist,
-          cover: coverUrl,
-          audioUrl: audioUrl,
-          customUrl: customUrl,
-          btnLabel: btnLabel
-        });
-
-        document.getElementById('unrel-cover').value = '';
-        document.getElementById('unrel-media').value = '';
-        document.getElementById('unrel-title').value = '';
-        document.getElementById('unrel-artist').value = '';
-        document.getElementById('unrel-url').value = '';
-        document.getElementById('unrel-btn-label').value = '';
-
-        renderBlocks();
-        closeModal('music-modal');
-        await saveToCloud();
-      } catch (e) {
-        alert('アップロードエラー');
-      } finally {
-        btn.textContent = 'アップロードして追加';
-        btn.disabled = false;
-      }
-    }
-
-    async function addLinkBlock() {
-      var title = document.getElementById('link-title').value.trim();
-      var url = document.getElementById('link-url').value.trim();
-      if (!title || !url) return;
-      state.blocks.push({ id: Date.now().toString(), type: 'link', title: title, url: url });
-      document.getElementById('link-title').value = '';
-      document.getElementById('link-url').value = '';
-      renderBlocks();
-      closeModal('link-modal');
-      await saveToCloud();
-    }
-
-    async function addTextBlock() {
-      var text = document.getElementById('text-content').value.trim();
-      if (!text) return;
-      state.blocks.push({ id: Date.now().toString(), type: 'text', text: text });
-      document.getElementById('text-content').value = '';
-      renderBlocks();
-      closeModal('text-modal');
-      await saveToCloud();
-    }
-
-    async function addImageBlock() {
-      var file = document.getElementById('img-block-file').files[0];
-      if (!file) return;
-      var btn = document.getElementById('img-submit-btn');
-      btn.textContent = 'アップロード中...';
-      btn.disabled = true;
-      try {
-        var url = await uploadFileToCloud(file);
-        state.blocks.push({ id: Date.now().toString(), type: 'image', url: url });
-        document.getElementById('img-block-file').value = '';
-        renderBlocks();
-        closeModal('image-modal');
-        await saveToCloud();
-      } catch (e) {
-        alert('画像のアップロードに失敗しました');
-      } finally {
-        btn.textContent = 'アップロードして追加';
-        btn.disabled = false;
-      }
-    }
-
-    async function addSpacerBlock() {
-      var size = document.getElementById('spacer-size').value;
-      state.blocks.push({ id: Date.now().toString(), type: 'spacer', size: size });
-      renderBlocks();
-      closeModal('spacer-modal');
-      await saveToCloud();
-    }
-
-    function toggleAudio(id, url) {
-      if (!url) {
-        alert('この曲には試聴音源がありません');
-        return;
-      }
-      if (currentlyPlayingId === id && !audioEl.paused) {
-        audioEl.pause();
-        currentlyPlayingId = null;
-      } else {
-        audioEl.src = url;
-        audioEl.play();
-        currentlyPlayingId = id;
-      }
-      renderBlocks();
-    }
-
-    audioEl.onended = function() {
-      currentlyPlayingId = null;
-      renderBlocks();
-    };
-
-    function moveBlock(index, dir) {
-      var target = index + dir;
-      if (target < 0 || target >= state.blocks.length) return;
-      var temp = state.blocks[index];
-      state.blocks[index] = state.blocks[target];
-      state.blocks[target] = temp;
-      renderBlocks();
-    }
-
-    function deleteBlock(index) {
-      if (state.blocks[index].id === currentlyPlayingId) {
-        audioEl.pause();
-        currentlyPlayingId = null;
-      }
-      state.blocks.splice(index, 1);
-      renderBlocks();
-    }
-
-    function renderBlocks() {
-      var listEl = document.getElementById('block-list');
-      listEl.innerHTML = '';
-
-      state.blocks.forEach(function(b, idx) {
-        var wrapper = document.createElement('div');
-        wrapper.className = 'block-item';
-
-        var controlsHtml = '<div class="block-controls edit-only"><button type="button" class="ctrl-btn" onclick="moveBlock(' + idx + ', -1)">↑</button><button type="button" class="ctrl-btn" onclick="moveBlock(' + idx + ', 1)">↓</button><button type="button" class="ctrl-btn danger" onclick="deleteBlock(' + idx + ')">X</button></div>';
-
-        var bodyHtml = '';
-        var isPlaying = currentlyPlayingId === b.id;
-        var playIcon = isPlaying
-          ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>'
-          : '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="margin-left:2px;"><polygon points="5 3 19 12 5 21 5 3"/></svg>';
-
-        if (b.type === 'streaming') {
-          bodyHtml = '<div class="card"><div class="music-card-top"><img class="cover-art" src="' + b.cover + '" alt="cover"><div class="track-meta"><div class="track-title">' + escapeHtml(b.title) + '</div><div class="track-artist">' + escapeHtml(b.artist) + '</div></div><button type="button" class="play-btn ' + (isPlaying ? 'playing' : '') + '" onclick="toggleAudio(\'' + b.id + '\', \'' + b.previewUrl + '\')">' + playIcon + '</button></div><div class="streaming-links"><a href="' + b.appleUrl + '" target="_blank" class="stream-btn">Apple Music</a><a href="' + b.spotifyUrl + '" target="_blank" class="stream-btn">Spotify</a><a href="' + b.ytMusicUrl + '" target="_blank" class="stream-btn">YT Music</a></div></div>';
-        } else if (b.type === 'unreleased') {
-          var coverTag = b.cover
-            ? '<img class="cover-art" src="' + b.cover + '" alt="cover">'
-            : '<div class="cover-art" style="display:flex;align-items:center;justify-content:center;color:#9ca3af;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>';
-          var linkPart = b.customUrl
-            ? '<div class="streaming-links single"><a href="' + escapeHtml(b.customUrl) + '" target="_blank" class="stream-btn">' + escapeHtml(b.btnLabel) + '</a></div>'
-            : '';
-          bodyHtml = '<div class="card"><div class="music-card-top">' + coverTag + '<div class="track-meta"><span class="track-badge">AUDIO / DEMO</span><div class="track-title">' + escapeHtml(b.title) + '</div><div class="track-artist">' + escapeHtml(b.artist) + '</div></div><button type="button" class="play-btn ' + (isPlaying ? 'playing' : '') + '" onclick="toggleAudio(\'' + b.id + '\', \'' + b.audioUrl + '\')">' + playIcon + '</button></div>' + linkPart + '</div>';
-        } else if (b.type === 'link') {
-          bodyHtml = '<a href="' + escapeHtml(b.url) + '" target="_blank" class="link-block-btn"><span>' + escapeHtml(b.title) + '</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></a>';
-        } else if (b.type === 'text') {
-          bodyHtml = '<div class="card text-block">' + escapeHtml(b.text) + '</div>';
-        } else if (b.type === 'image') {
-          bodyHtml = '<div class="image-block"><img src="' + b.url + '" alt="uploaded"></div>';
-        } else if (b.type === 'spacer') {
-          var labelMap = { sm: '余白（小）', md: '余白（中）', lg: '余白（大）' };
-          bodyHtml = '<div class="spacer-block spacer-' + b.size + '"><span class="spacer-label edit-only">' + labelMap[b.size] + '</span></div>';
-        }
-
-        wrapper.innerHTML = controlsHtml + bodyHtml;
-        listEl.appendChild(wrapper);
-      });
-    }
-
-    function escapeHtml(str) {
-      if (!str) return '';
-      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
-
-    loadSdkAndInit();
-  </script>
+function escapeHtml(str) { return !str ? '' : String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+loadSdkAndInit();
+</script>
 </body>
 </html>
