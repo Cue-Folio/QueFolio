@@ -390,39 +390,48 @@
     }
 
     async function ensureUserPage(user, preferredSlug) {
-      var res = await supabaseClient.from('pages').select('*').eq('id', user.id).maybeSingle();
-      var data = res.data;
-      if (!data) {
-        var fallbackSlug = preferredSlug || ('user_' + user.id.slice(0, 6));
-        var ins = await supabaseClient.from('pages').insert({
+      var fallbackSlug = preferredSlug || ('user_' + user.id.slice(0, 6));
+      try {
+        var res = await supabaseClient.from('pages').select('*').eq('id', user.id).maybeSingle();
+        if (res && res.data) return res.data;
+
+        await supabaseClient.from('pages').insert({
           id: user.id,
           slug: fallbackSlug,
           profile: { name: '', bio: '', avatar: '' },
           blocks: [],
           design: state.design
-        }).select().single();
-        if (!ins.error && ins.data) data = ins.data;
+        });
+
+        var res2 = await supabaseClient.from('pages').select('*').eq('id', user.id).maybeSingle();
+        if (res2 && res2.data) return res2.data;
+      } catch (e) {
+        console.log('ensureUserPage fallback:', e);
       }
-      return data;
+      return {
+        id: user.id,
+        slug: fallbackSlug,
+        profile: { name: '', bio: '', avatar: '' },
+        blocks: [],
+        design: state.design
+      };
     }
 
     async function routePage() {
       if (!supabaseClient) return;
       var hashSlug = location.hash.replace('#', '').trim();
       var sessRes = await supabaseClient.auth.getSession();
-      currentUser = sessRes.data.session ? sessRes.data.session.user : null;
+      currentUser = sessRes.data && sessRes.data.session ? sessRes.data.session.user : null;
 
       if (hashSlug) {
         var pageRes = await supabaseClient.from('pages').select('*').eq('slug', hashSlug).maybeSingle();
         if (pageRes.error || !pageRes.data) {
           if (currentUser) {
             var myPage = await ensureUserPage(currentUser, hashSlug);
-            if (myPage) {
-              state = { slug: myPage.slug, profile: myPage.profile, blocks: myPage.blocks, design: myPage.design };
-              isOwner = true;
-              showAppView(false);
-              return;
-            }
+            state = { slug: myPage.slug, profile: myPage.profile || { name: '', bio: '', avatar: '' }, blocks: myPage.blocks || [], design: myPage.design || state.design };
+            isOwner = true;
+            showAppView(false);
+            return;
           }
           location.hash = '';
           return routePage();
@@ -438,16 +447,14 @@
         showAppView(!isOwner);
       } else if (currentUser) {
         var myData = await ensureUserPage(currentUser, '');
-        if (myData) {
-          state = {
-            slug: myData.slug,
-            profile: myData.profile || { name: '', bio: '', avatar: '' },
-            blocks: myData.blocks || [],
-            design: myData.design || state.design
-          };
-          isOwner = true;
-          showAppView(false);
-        }
+        state = {
+          slug: myData.slug,
+          profile: myData.profile || { name: '', bio: '', avatar: '' },
+          blocks: myData.blocks || [],
+          design: myData.design || state.design
+        };
+        isOwner = true;
+        showAppView(false);
       } else {
         document.getElementById('auth-view').style.display = 'block';
         document.getElementById('app-view').style.display = 'none';
@@ -480,6 +487,8 @@
       }
 
       var submitBtn = document.getElementById('auth-submit-btn');
+      var origText = submitBtn.textContent;
+      submitBtn.textContent = '接続中...';
       submitBtn.disabled = true;
 
       try {
@@ -489,7 +498,7 @@
             return;
           }
           var ex = await supabaseClient.from('pages').select('slug').eq('slug', slug).maybeSingle();
-          if (ex.data) {
+          if (ex && ex.data) {
             msgEl.textContent = 'このユーザーIDはすでに使われています';
             return;
           }
@@ -502,10 +511,14 @@
             }
             return;
           }
-          if (signUpRes.data.user) {
-            await ensureUserPage(signUpRes.data.user, slug);
-            location.hash = '#' + slug;
-            await routePage();
+          if (signUpRes.data && signUpRes.data.user) {
+            currentUser = signUpRes.data.user;
+            var created = await ensureUserPage(currentUser, slug);
+            state = { slug: created.slug, profile: created.profile || { name: '', bio: '', avatar: '' }, blocks: created.blocks || [], design: created.design || state.design };
+            isOwner = true;
+            showAppView(false);
+          } else {
+            msgEl.textContent = '確認メールが送信されました。メール内のリンクを押してください。';
           }
         } else {
           var signInRes = await supabaseClient.auth.signInWithPassword({ email: email, password: password });
@@ -513,13 +526,20 @@
             msgEl.textContent = 'ログインエラー: ' + signInRes.error.message;
             return;
           }
-          if (signInRes.data.user) {
-            var myPage = await ensureUserPage(signInRes.data.user, slug);
-            if (myPage) location.hash = '#' + myPage.slug;
-            await routePage();
+          if (signInRes.data && signInRes.data.user) {
+            currentUser = signInRes.data.user;
+            var myPage = await ensureUserPage(currentUser, slug);
+            state = { slug: myPage.slug, profile: myPage.profile || { name: '', bio: '', avatar: '' }, blocks: myPage.blocks || [], design: myPage.design || state.design };
+            isOwner = true;
+            showAppView(false);
+          } else {
+            msgEl.textContent = 'ログイン情報が取得できませんでした。もう一度お試しください。';
           }
         }
+      } catch (err) {
+        msgEl.textContent = '通信エラー: ' + (err && err.message ? err.message : '再試行してください');
       } finally {
+        submitBtn.textContent = origText;
         submitBtn.disabled = false;
       }
     }
@@ -595,12 +615,14 @@
       btn.textContent = '保存中...';
       syncProfile();
 
-      var res = await supabaseClient.from('pages').update({
+      var res = await supabaseClient.from('pages').upsert({
+        id: currentUser.id,
+        slug: state.slug,
         profile: state.profile,
         blocks: state.blocks,
         design: state.design,
         updated_at: new Date().toISOString()
-      }).eq('id', currentUser.id);
+      });
 
       if (res.error) {
         alert('保存エラー: ' + res.error.message);
