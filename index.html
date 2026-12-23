@@ -84,8 +84,8 @@ body:not(.preview-mode) .spacer-block{border:1px dashed #d1d5db;background:rgba(
 .search-item{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid #e5e7eb;border-radius:10px;cursor:pointer;}
 .search-item img{width:46px;height:46px;border-radius:6px;}
 .font-options{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
-.font-card,.weight-card{border:1px solid #e5e7eb;border-radius:10px;padding:10px 6px;text-align:center;font-size:13px;cursor:pointer;}
-.font-card.active,.weight-card.active{border-color:var(--accent);background:#f9fafb;font-weight:700;}
+.font-card{border:1px solid #e5e7eb;border-radius:10px;padding:10px 6px;text-align:center;font-size:13px;cursor:pointer;}
+.font-card.active{border-color:var(--accent);background:#f9fafb;font-weight:700;}
 .footer-brand{text-align:center;margin-top:48px;font-size:12px;opacity:0.7;}
 .footer-brand a{color:var(--text-main);font-weight:700;text-decoration:none;}
 .toggle-row{display:flex;align-items:center;justify-content:space-between;background:#f9fafb;padding:10px 12px;border-radius:10px;border:1px solid #e5e7eb;margin-bottom:12px;}
@@ -168,7 +168,7 @@ body:not(.preview-mode) .spacer-block{border:1px dashed #d1d5db;background:rgba(
 <div class="modal-backdrop" id="design-modal"><div class="modal-sheet">
   <div class="modal-header"><span class="modal-title">デザイン設定</span><button type="button" class="close-modal" onclick="closeModal('design-modal')">X</button></div>
   <div class="form-group"><label class="form-label">フォント</label><div class="font-options"><div class="font-card active" data-font="'Hiragino Kaku Gothic ProN', sans-serif" onclick="selectFont(this)">ゴシック体</div><div class="font-card" data-font="'Hiragino Mincho ProN', serif" onclick="selectFont(this)" style="font-family:'Hiragino Mincho ProN',serif;">明朝体</div><div class="font-card" data-font="'Hiragino Maru Gothic ProN', sans-serif" onclick="selectFont(this)" style="font-family:'Hiragino Maru Gothic ProN',sans-serif;">丸ゴシック</div></div></div>
-  <div class="form-group"><label class="form-label">文字の太さ: <span id="weight-val">400</span></label><input type="range" id="weight-slider" min="100" max="900" step="100" value="400" style="width:100%;" oninput="updateFontWeight(this.value)"></div>
+  <div class="form-group"><label class="form-label">文字の太さ: <span id="weight-val">40</span></label><input type="range" id="weight-slider" min="1" max="100" value="40" style="width:100%;" oninput="updateFontWeight(this.value)"></div>
   <div class="form-group" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
     <div><label class="form-label">文字の色</label><input type="color" id="input-text-color" value="#1f2937" style="width:100%;height:38px;border:1px solid #e5e7eb;border-radius:8px;background:#fff;" oninput="updateColors()"></div>
     <div><label class="form-label">ボックス背景</label><input type="color" id="input-card-color" value="#ffffff" style="width:100%;height:38px;border:1px solid #e5e7eb;border-radius:8px;background:#fff;" oninput="updateColors()"></div>
@@ -215,7 +215,7 @@ body:not(.preview-mode) .spacer-block{border:1px dashed #d1d5db;background:rgba(
 var SB_URL='https://'+['wqzmxfwuvrfutlrwhexu','supabase','co'].join('.');
 var SB_KEY='sb_publishable_7P3zfAs0aJd5FjPP_3J5bg_aEmxdrfg';
 var supabaseClient=null,currentUser=null,isOwner=false,authMode='signup',editingIndex=-1;
-var state={slug:'',profile:{name:'',bio:'',avatar:''},blocks:[],design:{font:"'Hiragino Kaku Gothic ProN', sans-serif",fontWeight:400,bgImage:'',bgOpacity:85,textColor:'#1f2937',cardColor:'#ffffff',borderColor:'#e5e7eb',cardOpacity:100,borderOpacity:100}};
+var state={slug:'',profile:{name:'',bio:'',avatar:''},blocks:[],design:{font:"'Hiragino Kaku Gothic ProN', sans-serif",fontWeight:40,bgImage:'',bgOpacity:85,textColor:'#1f2937',cardColor:'#ffffff',borderColor:'#e5e7eb',cardOpacity:100,borderOpacity:100}};
 var audioEl=document.getElementById('global-audio'),currentlyPlayingId=null;
 
 function switchAuthTab(m){authMode=m;document.getElementById('auth-msg').textContent='';document.getElementById('auth-tab-signup').classList.toggle('active',m==='signup');document.getElementById('auth-tab-login').classList.toggle('active',m==='login');document.getElementById('slug-group').style.display=m==='signup'?'block':'none';document.getElementById('auth-submit-btn').textContent=m==='signup'?'アカウントを作成して始める':'ログイン';}
@@ -264,7 +264,7 @@ function showAppView(fp){
   document.getElementById('preview-name-display').textContent=state.profile.name||'';document.getElementById('preview-bio-display').textContent=state.profile.bio||'';
   document.getElementById('avatar-display').innerHTML=state.profile.avatar?'<img src="'+state.profile.avatar+'">':'<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
   document.documentElement.style.setProperty('--font-family',state.design.font);
-  var fw=state.design.fontWeight||400;document.getElementById('weight-slider').value=fw;updateFontWeight(fw);
+  var fw=state.design.fontWeight!==undefined?state.design.fontWeight:40;if(fw>100)fw=Math.round(fw/10);document.getElementById('weight-slider').value=fw;updateFontWeight(fw);
   if(state.design.bgImage){var l=document.getElementById('bg-image-layer');l.style.backgroundImage="url('"+state.design.bgImage+"')";l.style.display='block';}
   var bo=state.design.bgOpacity!==undefined?state.design.bgOpacity:85;document.getElementById('bg-overlay-layer').style.opacity=bo/100;document.getElementById('opacity-slider').value=bo;document.getElementById('opacity-val').textContent=bo;
   document.getElementById('input-text-color').value=state.design.textColor||'#1f2937';document.getElementById('input-card-color').value=state.design.cardColor||'#ffffff';document.getElementById('input-border-color').value=state.design.borderColor||'#e5e7eb';
@@ -293,7 +293,7 @@ async function handleAvatarChange(i){if(i.files&&i.files[0]){try{var u=await upl
 function syncProfile(){state.profile.name=document.getElementById('edit-name-input').value;state.profile.bio=document.getElementById('edit-bio-input').value;document.getElementById('preview-name-display').textContent=state.profile.name;document.getElementById('preview-bio-display').textContent=state.profile.bio;}
 function switchMusicTab(t){document.getElementById('tab-search').classList.toggle('active',t==='search');document.getElementById('tab-file').classList.toggle('active',t==='file');document.getElementById('panel-search').style.display=t==='search'?'block':'none';document.getElementById('panel-file').style.display=t==='file'?'block':'none';}
 function selectFont(el){document.querySelectorAll('.font-card').forEach(function(c){c.classList.remove('active');});el.classList.add('active');state.design.font=el.dataset.font;document.documentElement.style.setProperty('--font-family',el.dataset.font);}
-function updateFontWeight(v){var w=Number(v);state.design.fontWeight=w;document.getElementById('weight-val').textContent=w;var boldW=Math.min(900,w+300);document.documentElement.style.setProperty('--font-weight-base',w);document.documentElement.style.setProperty('--font-weight-bold',boldW);}
+function updateFontWeight(v){var val=Number(v);state.design.fontWeight=val;document.getElementById('weight-val').textContent=val;var cssW=Math.min(900,Math.max(100,Math.round(val/10)*100));var boldW=Math.min(900,cssW+300);document.documentElement.style.setProperty('--font-weight-base',cssW);document.documentElement.style.setProperty('--font-weight-bold',boldW);}
 
 function hexToRgba(hex,alpha){var r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);return 'rgba('+r+','+g+','+b+','+alpha+')';}
 function updateColors(){state.design.textColor=document.getElementById('input-text-color').value;state.design.cardColor=document.getElementById('input-card-color').value;state.design.borderColor=document.getElementById('input-border-color').value;state.design.cardOpacity=Number(document.getElementById('card-opacity-slider').value);state.design.borderOpacity=Number(document.getElementById('border-opacity-slider').value);document.getElementById('card-opacity-val').textContent=state.design.cardOpacity;document.getElementById('border-opacity-val').textContent=state.design.borderOpacity;applyColors();}
