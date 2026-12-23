@@ -13,16 +13,16 @@ body{background:var(--bg-base);color:var(--text-main);font-family:var(--font-fam
 .auth-container{max-width:420px;margin:0 auto;padding:60px 20px;text-align:center;}
 .brand-logo{font-size:28px;font-weight:700;margin-bottom:8px;}
 .brand-sub{font-size:13.5px;color:#6b7280;margin-bottom:32px;}
-.auth-card{background:#fff;border:1px solid var(--border-color);border-radius:16px;padding:24px 20px;text-align:left;}
-.top-bar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,0.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border-color);padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:4px;}
+.auth-card{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:24px 20px;text-align:left;}
+.top-bar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,0.92);backdrop-filter:blur(12px);border-bottom:1px solid #e5e7eb;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:4px;}
 .mode-switch{display:flex;background:#f3f4f6;border-radius:8px;padding:2px;flex-shrink:0;}
 .mode-btn{border:none;background:transparent;padding:5px 8px;font-size:11.5px;font-weight:500;color:#6b7280;border-radius:6px;cursor:pointer;font-family:inherit;white-space:nowrap;}
 .mode-btn.active{background:#fff;color:#1f2937;box-shadow:0 1px 2px rgba(0,0,0,0.06);}
 .top-actions{display:flex;align-items:center;gap:4px;flex-shrink:0;}
-.icon-btn{background:#fff;border:1px solid var(--border-color);color:#1f2937;padding:5px 8px;border-radius:8px;font-size:11.5px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-family:inherit;white-space:nowrap;}
+.icon-btn{background:#fff;border:1px solid #e5e7eb;color:#1f2937;padding:5px 8px;border-radius:8px;font-size:11.5px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-family:inherit;white-space:nowrap;}
 .icon-btn.primary{background:var(--accent);color:#fff;border-color:var(--accent);}
 .share-banner{max-width:480px;margin:14px auto 0;padding:0 16px;}
-.share-box{background:#fff;border:1px solid var(--border-color);border-radius:10px;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:#6b7280;}
+.share-box{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:#6b7280;}
 .share-url-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;}
 .container{max-width:480px;margin:0 auto;padding:24px 16px 100px;}
 .profile-section{text-align:center;margin-bottom:28px;}
@@ -30,10 +30,10 @@ body{background:var(--bg-base);color:var(--text-main);font-family:var(--font-fam
 body.preview-mode .avatar-wrapper{cursor:default;}
 .avatar-wrapper img{width:100%;height:100%;object-fit:cover;}
 .avatar-edit-badge{position:absolute;bottom:0;left:0;right:0;background:rgba(17,24,39,0.65);color:#fff;font-size:10px;padding:2px 0;}
-.inline-name-input,.inline-bio-input{width:100%;text-align:center;color:var(--text-main);background:var(--card-bg);border:1px dashed #d1d5db;border-radius:10px;padding:8px 10px;font-family:inherit;outline:none;}
+.inline-name-input,.inline-bio-input{width:100%;text-align:center;color:var(--text-main);background:var(--card-bg);border:1px dashed var(--border-color);border-radius:10px;padding:8px 10px;font-family:inherit;outline:none;}
 .inline-name-input{font-size:19px;font-weight:700;margin-bottom:8px;}
 .inline-bio-input{font-size:13.5px;resize:none;line-height:1.5;}
-.inline-name-input::placeholder,.inline-bio-input::placeholder{color:#9ca3af;font-weight:400;}
+.inline-name-input::placeholder,.inline-bio-input::placeholder{color:var(--text-main);opacity:0.45;font-weight:400;}
 .preview-name{font-size:19px;font-weight:700;margin-bottom:6px;color:var(--text-main);}
 .preview-bio{font-size:13.5px;color:var(--text-main);opacity:0.85;white-space:pre-wrap;max-width:380px;margin:0 auto;}
 body.preview-mode .edit-only{display:none!important;}
@@ -41,7 +41,7 @@ body:not(.preview-mode) .preview-only{display:none!important;}
 .block-list{display:flex;flex-direction:column;gap:12px;}
 .card{background:var(--card-bg);border:1px solid var(--border-color);border-radius:14px;padding:14px;color:var(--text-main);}
 .block-controls{display:flex;justify-content:flex-end;gap:6px;margin-bottom:6px;}
-.ctrl-btn{background:#fff;border:1px solid var(--border-color);color:#6b7280;width:28px;height:28px;border-radius:6px;cursor:pointer;}
+.ctrl-btn{background:#fff;border:1px solid #e5e7eb;color:#6b7280;width:28px;height:28px;border-radius:6px;cursor:pointer;}
 .ctrl-btn.danger{color:#dc2626;}
 .music-card-top{display:flex;align-items:center;gap:12px;}
 .cover-art{width:64px;height:64px;border-radius:8px;object-fit:cover;background:#f3f4f6;border:1px solid var(--border-color);flex-shrink:0;}
@@ -51,9 +51,9 @@ body:not(.preview-mode) .preview-only{display:none!important;}
 .track-artist{font-size:13px;opacity:0.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .play-btn{width:40px;height:40px;border-radius:50%;background:var(--accent);color:#fff;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;}
 .play-btn.playing{background:#4b5563;}
-.streaming-links{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(0,0,0,0.06);}
+.streaming-links{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border-color);}
 .streaming-links.single{grid-template-columns:1fr;}
-.stream-btn{display:flex;align-items:center;justify-content:center;padding:7px 6px;border:1px solid var(--border-color);border-radius:8px;background:rgba(255,255,255,0.5);color:var(--text-main);text-decoration:none;font-size:11.5px;font-weight:500;}
+.stream-btn{display:flex;align-items:center;justify-content:center;padding:7px 6px;border:1px solid var(--border-color);border-radius:8px;background:rgba(255,255,255,0.25);color:var(--text-main);text-decoration:none;font-size:11.5px;font-weight:500;}
 .link-block-btn{display:flex;align-items:center;justify-content:space-between;background:var(--card-bg);border:1px solid var(--border-color);border-radius:14px;padding:15px 18px;color:var(--text-main);text-decoration:none;font-size:14.5px;font-weight:500;}
 .text-block{font-size:14px;white-space:pre-wrap;line-height:1.7;}
 .image-block img{width:100%;border-radius:12px;display:block;border:1px solid var(--border-color);}
@@ -62,7 +62,7 @@ body:not(.preview-mode) .preview-only{display:none!important;}
 body:not(.preview-mode) .spacer-block{border:1px dashed #d1d5db;background:rgba(255,255,255,0.4);}
 .spacer-label{font-size:11px;color:#9ca3af;}
 .add-area{margin-top:24px;display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
-.add-btn{background:#fff;border:1px solid var(--border-color);border-radius:12px;padding:12px;font-size:13px;font-weight:500;color:#1f2937;cursor:pointer;font-family:inherit;}
+.add-btn{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px;font-size:13px;font-weight:500;color:#1f2937;cursor:pointer;font-family:inherit;}
 .add-btn.full{grid-column:span 2;background:var(--accent);color:#fff;border-color:var(--accent);}
 .modal-backdrop{position:fixed;inset:0;background:rgba(17,24,39,0.4);backdrop-filter:blur(2px);z-index:100;display:none;align-items:flex-end;justify-content:center;color:#1f2937;}
 .modal-backdrop.open{display:flex;}
@@ -75,15 +75,15 @@ body:not(.preview-mode) .spacer-block{border:1px dashed #d1d5db;background:rgba(
 .tab-btn.active{background:#fff;color:#1f2937;}
 .form-group{margin-bottom:14px;}
 .form-label{display:block;font-size:12.5px;font-weight:500;color:#6b7280;margin-bottom:6px;}
-.form-input,.form-textarea,.form-select{width:100%;padding:10px 12px;border:1px solid var(--border-color);border-radius:10px;font-size:15px;font-family:inherit;color:#1f2937;background:#fff;}
+.form-input,.form-textarea,.form-select{width:100%;padding:10px 12px;border:1px solid #e5e7eb;border-radius:10px;font-size:15px;font-family:inherit;color:#1f2937;background:#fff;}
 .form-textarea{min-height:84px;resize:vertical;}
 .primary-submit{width:100%;padding:13px;background:var(--accent);color:#fff;border:none;border-radius:10px;font-size:14.5px;font-weight:500;cursor:pointer;font-family:inherit;margin-top:6px;}
 .search-box{display:flex;gap:8px;margin-bottom:12px;}
 .search-results{display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto;}
-.search-item{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--border-color);border-radius:10px;cursor:pointer;}
+.search-item{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid #e5e7eb;border-radius:10px;cursor:pointer;}
 .search-item img{width:46px;height:46px;border-radius:6px;}
 .font-options{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
-.font-card{border:1px solid var(--border-color);border-radius:10px;padding:10px 6px;text-align:center;font-size:13px;cursor:pointer;}
+.font-card{border:1px solid #e5e7eb;border-radius:10px;padding:10px 6px;text-align:center;font-size:13px;cursor:pointer;}
 .font-card.active{border-color:var(--accent);background:#f9fafb;font-weight:700;}
 .footer-brand{text-align:center;margin-top:48px;font-size:12px;opacity:0.7;}
 .footer-brand a{color:var(--text-main);font-weight:700;text-decoration:none;}
@@ -121,7 +121,7 @@ body:not(.preview-mode) .spacer-block{border:1px dashed #d1d5db;background:rgba(
       <button type="button" class="icon-btn" onclick="logout()">ログアウト</button>
     </div>
   </header>
-  <div id="preview-return-bar" style="display:none;position:sticky;top:0;z-index:50;background:rgba(255,255,255,0.9);padding:8px 16px;border-bottom:1px solid var(--border-color);text-align:right;"><button type="button" class="icon-btn" onclick="setMode('edit')">編集画面に戻る</button></div>
+  <div id="preview-return-bar" style="display:none;position:sticky;top:0;z-index:50;background:rgba(255,255,255,0.9);padding:8px 16px;border-bottom:1px solid #e5e7eb;text-align:right;"><button type="button" class="icon-btn" onclick="setMode('edit')">編集画面に戻る</button></div>
   <div class="share-banner edit-only"><div class="share-box"><span class="share-url-text" id="my-share-url"></span><button type="button" class="icon-btn" onclick="copyShareUrl()" style="padding:4px 8px;">URLコピー</button></div></div>
 
   <main class="container">
@@ -171,13 +171,14 @@ body:not(.preview-mode) .spacer-block{border:1px dashed #d1d5db;background:rgba(
 <div class="modal-backdrop" id="design-modal"><div class="modal-sheet">
   <div class="modal-header"><span class="modal-title">デザイン設定</span><button type="button" class="close-modal" onclick="closeModal('design-modal')">X</button></div>
   <div class="form-group"><label class="form-label">フォント</label><div class="font-options"><div class="font-card active" data-font="'Hiragino Kaku Gothic ProN', sans-serif" onclick="selectFont(this)">ゴシック体</div><div class="font-card" data-font="'Hiragino Mincho ProN', serif" onclick="selectFont(this)" style="font-family:'Hiragino Mincho ProN',serif;">明朝体</div><div class="font-card" data-font="'Hiragino Maru Gothic ProN', sans-serif" onclick="selectFont(this)" style="font-family:'Hiragino Maru Gothic ProN',sans-serif;">丸ゴシック</div></div></div>
-  <div class="form-group" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-    <div><label class="form-label">文字の色</label><input type="color" id="input-text-color" value="#1f2937" style="width:100%;height:40px;border:1px solid var(--border-color);border-radius:8px;background:#fff;" oninput="updateColors()"></div>
-    <div><label class="form-label">ボックスの背景色</label><input type="color" id="input-card-color" value="#ffffff" style="width:100%;height:40px;border:1px solid var(--border-color);border-radius:8px;background:#fff;" oninput="updateColors()"></div>
+  <div class="form-group" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+    <div><label class="form-label">文字の色</label><input type="color" id="input-text-color" value="#1f2937" style="width:100%;height:38px;border:1px solid #e5e7eb;border-radius:8px;background:#fff;" oninput="updateColors()"></div>
+    <div><label class="form-label">ボックス背景</label><input type="color" id="input-card-color" value="#ffffff" style="width:100%;height:38px;border:1px solid #e5e7eb;border-radius:8px;background:#fff;" oninput="updateColors()"></div>
+    <div><label class="form-label">ボックス枠線</label><input type="color" id="input-border-color" value="#e5e7eb" style="width:100%;height:38px;border:1px solid #e5e7eb;border-radius:8px;background:#fff;" oninput="updateColors()"></div>
   </div>
-  <div class="form-group"><label class="form-label">ボックスの不透明度: <span id="card-opacity-val">100</span>%</label><input type="range" id="card-opacity-slider" min="10" max="100" value="100" style="width:100%;" oninput="updateColors()"></div>
+  <div class="form-group"><label class="form-label">ボックスの不透明度: <span id="card-opacity-val">100</span>%</label><input type="range" id="card-opacity-slider" min="0" max="100" value="100" style="width:100%;" oninput="updateColors()"></div>
   <div class="form-group"><label class="form-label">背景画像（任意）</label><input type="file" accept="image/*" class="form-input" id="input-bg-image" onchange="handleBgImage(this)"></div>
-  <div class="form-group"><label class="form-label">背景の白フィルター濃さ: <span id="opacity-val">85</span>%</label><input type="range" id="opacity-slider" min="10" max="100" value="85" style="width:100%;" oninput="updateBgOpacity(this.value)"></div>
+  <div class="form-group"><label class="form-label">背景の白フィルター濃さ: <span id="opacity-val">85</span>%</label><input type="range" id="opacity-slider" min="0" max="100" value="85" style="width:100%;" oninput="updateBgOpacity(this.value)"></div>
   <button type="button" class="primary-submit" onclick="closeModal('design-modal')">完了</button>
 </div></div>
 
@@ -210,7 +211,7 @@ body:not(.preview-mode) .spacer-block{border:1px dashed #d1d5db;background:rgba(
 var SB_URL='https://'+['wqzmxfwuvrfutlrwhexu','supabase','co'].join('.');
 var SB_KEY='sb_publishable_7P3zfAs0aJd5FjPP_3J5bg_aEmxdrfg';
 var supabaseClient=null,currentUser=null,isOwner=false,authMode='signup';
-var state={slug:'',profile:{name:'',bio:'',avatar:''},blocks:[],design:{font:"'Hiragino Kaku Gothic ProN', sans-serif",bgImage:'',bgOpacity:85,textColor:'#1f2937',cardColor:'#ffffff',cardOpacity:100}};
+var state={slug:'',profile:{name:'',bio:'',avatar:''},blocks:[],design:{font:"'Hiragino Kaku Gothic ProN', sans-serif",bgImage:'',bgOpacity:85,textColor:'#1f2937',cardColor:'#ffffff',borderColor:'#e5e7eb',cardOpacity:100}};
 var audioEl=document.getElementById('global-audio'),currentlyPlayingId=null;
 
 function switchAuthTab(m){authMode=m;document.getElementById('auth-msg').textContent='';document.getElementById('auth-tab-signup').classList.toggle('active',m==='signup');document.getElementById('auth-tab-login').classList.toggle('active',m==='login');document.getElementById('slug-group').style.display=m==='signup'?'block':'none';document.getElementById('auth-submit-btn').textContent=m==='signup'?'アカウントを作成して始める':'ログイン';}
@@ -261,7 +262,7 @@ function showAppView(fp){
   document.documentElement.style.setProperty('--font-family',state.design.font);
   if(state.design.bgImage){var l=document.getElementById('bg-image-layer');l.style.backgroundImage="url('"+state.design.bgImage+"')";l.style.display='block';}
   var bo=state.design.bgOpacity!==undefined?state.design.bgOpacity:85;document.getElementById('bg-overlay-layer').style.opacity=bo/100;document.getElementById('opacity-slider').value=bo;document.getElementById('opacity-val').textContent=bo;
-  document.getElementById('input-text-color').value=state.design.textColor||'#1f2937';document.getElementById('input-card-color').value=state.design.cardColor||'#ffffff';
+  document.getElementById('input-text-color').value=state.design.textColor||'#1f2937';document.getElementById('input-card-color').value=state.design.cardColor||'#ffffff';document.getElementById('input-border-color').value=state.design.borderColor||'#e5e7eb';
   var co=state.design.cardOpacity!==undefined?state.design.cardOpacity:100;document.getElementById('card-opacity-slider').value=co;document.getElementById('card-opacity-val').textContent=co;applyColors();
   document.getElementById('my-share-url').textContent=location.origin+location.pathname+'#'+state.slug;
   if(fp){document.body.classList.add('preview-mode');document.getElementById('preview-return-bar').style.display='none';}else{setMode('edit');}
@@ -285,8 +286,8 @@ async function handleAvatarChange(i){if(i.files&&i.files[0]){try{var u=await upl
 function syncProfile(){state.profile.name=document.getElementById('edit-name-input').value;state.profile.bio=document.getElementById('edit-bio-input').value;document.getElementById('preview-name-display').textContent=state.profile.name;document.getElementById('preview-bio-display').textContent=state.profile.bio;}
 function switchMusicTab(t){document.getElementById('tab-search').classList.toggle('active',t==='search');document.getElementById('tab-file').classList.toggle('active',t==='file');document.getElementById('panel-search').style.display=t==='search'?'block':'none';document.getElementById('panel-file').style.display=t==='file'?'block':'none';}
 function selectFont(el){document.querySelectorAll('.font-card').forEach(function(c){c.classList.remove('active');});el.classList.add('active');state.design.font=el.dataset.font;document.documentElement.style.setProperty('--font-family',el.dataset.font);}
-function updateColors(){state.design.textColor=document.getElementById('input-text-color').value;state.design.cardColor=document.getElementById('input-card-color').value;state.design.cardOpacity=Number(document.getElementById('card-opacity-slider').value);document.getElementById('card-opacity-val').textContent=state.design.cardOpacity;applyColors();}
-function applyColors(){var tc=state.design.textColor||'#1f2937',hx=state.design.cardColor||'#ffffff',al=(state.design.cardOpacity!==undefined?state.design.cardOpacity:100)/100;var r=parseInt(hx.slice(1,3),16),g=parseInt(hx.slice(3,5),16),b=parseInt(hx.slice(5,7),16);document.documentElement.style.setProperty('--text-main',tc);document.documentElement.style.setProperty('--card-bg','rgba('+r+','+g+','+b+','+al+')');}
+function updateColors(){state.design.textColor=document.getElementById('input-text-color').value;state.design.cardColor=document.getElementById('input-card-color').value;state.design.borderColor=document.getElementById('input-border-color').value;state.design.cardOpacity=Number(document.getElementById('card-opacity-slider').value);document.getElementById('card-opacity-val').textContent=state.design.cardOpacity;applyColors();}
+function applyColors(){var tc=state.design.textColor||'#1f2937',hx=state.design.cardColor||'#ffffff',bc=state.design.borderColor||'#e5e7eb',al=(state.design.cardOpacity!==undefined?state.design.cardOpacity:100)/100;var r=parseInt(hx.slice(1,3),16),g=parseInt(hx.slice(3,5),16),b=parseInt(hx.slice(5,7),16);document.documentElement.style.setProperty('--text-main',tc);document.documentElement.style.setProperty('--border-color',bc);document.documentElement.style.setProperty('--card-bg','rgba('+r+','+g+','+b+','+al+')');}
 async function handleBgImage(i){if(i.files&&i.files[0]){try{var u=await uploadFileToCloud(i.files[0]);state.design.bgImage=u;var l=document.getElementById('bg-image-layer');l.style.backgroundImage="url('"+u+"')";l.style.display='block';}catch(e){alert('アップロード失敗');}}}
 function updateBgOpacity(v){state.design.bgOpacity=Number(v);document.getElementById('opacity-val').textContent=v;document.getElementById('bg-overlay-layer').style.opacity=v/100;}
 
